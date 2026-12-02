@@ -1,0 +1,25 @@
+{
+  "name": "blogs-haseebarshad",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync-posts": "node scripts/sync-posts.mjs",
+    "dev": "npm run sync-posts && vite dev --port 3000",
+    "build": "npm run sync-posts && vite build",
+    "start": "node .output/server/index.mjs"
+  },
+  "dependencies": {
+    "@tanstack/react-router": "^1.170.46",
+    "@tanstack/react-start": "^1.170.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.1"
+  }
+}
