@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- FOLIO TEMPLATE: replace every text node, keep the structure. Numbers here are rough, for illustration. -->
+<title>Every trip is the same trip</title>
+<meta name="description" content="Walking, trains, cars and planes are the same thing with different knobs turned. A map of twelve ways to travel, and what happens when you combine them.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&display=swap">
+<link rel="stylesheet" href="folio.css">
+<style>body { margin: 0; }</style>
+</head>
+<body>
+<div class="folio">
+
+  <!-- ===== Top bar ===== -->
+  <header class="topbar">
+    <a class="brand" href="/">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21"/><path d="M6 17 L12 6 L18 17 Z" fill="currentColor" stroke="none"/></svg>
+      Field Notes
+    </a>
+    <nav aria-label="Site"><a href="#">Blog</a><a href="#">About</a></nav>
+  </header>
+
+  <article>
+    <!-- ===== Header: eyebrow → title → dek → byline ===== -->
+    <div class="header">
+      <p class="eyebrow">Essay</p>
+      <h1 class="title">Every trip is the same trip</h1>
+      <p class="dek">Walking, trains, cars and planes are all the same thing with different knobs turned. Here’s a map of twelve ways to get somewhere, and what it looks like when you stop picking just one.</p>
+      <div class="byline"><span>Your Name</span><span>December 2, 2026</span><span>8 min read · 4 interactive figures</span></div>
+    </div>
+
+    <!-- ===== Hero: 3D cube, key + toggle bar above, caption below ===== -->
+    <figure class="figure flush-top">
+      <div class="hero-bar">
+        <p class="key">
+          <span><span class="key-dot" style="background:#0e3d7e"></span>Muscle</span>
+          <span><span class="key-dot" style="background:#2370cd"></span>Public transit</span>
+          <span><span class="key-dot" style="background:#6aabf1"></span>Car &amp; air</span>
+        </p>
+        <button type="button" class="toggle" id="hero-toggle" aria-pressed="false" data-off="Show combined trips" data-on="Hide combined trips"><span class="toggle-dot"></span><span data-label>Show combined trips</span></button>
+      </div>
+      <div class="hero"><canvas id="hero" role="img" aria-label="Twelve ways to travel as points in a cube of time, cost and carbon per kilometre."></canvas></div>
+      <figcaption class="caption">Twelve ways to travel in three dimensions: minutes, dollars and grams of CO₂ per kilometre. The dashed box is the corner no single mode reaches: fast, cheap and clean at once. Drag to turn it.</figcaption>
+    </figure>
+
+    <!-- ===== Prose: drop-cap lede, variables, display equation, sidenote ===== -->
+    <div class="prose">
+      <p class="lede">Every trip does one job. It takes you from here and puts you down there. A walk does it, a bus does it, and so does the plane that’s somewhere over the Atlantic right now. We buy them from different companies and think of them as different things, and every one of them moves a person a kilometre at a time.</p>
+      <p>What separates them is how well they do it, and I think that comes down to three numbers:</p>
+      <ul>
+        <li><span class="v">t</span>, <strong>time</strong>: minutes per kilometre, door to door, including the waiting.</li>
+        <li><span class="v">c</span>, <strong>cost</strong>: dollars per kilometre, everything included.</li>
+        <li><span class="v">e</span>, <strong>emissions</strong>: grams of CO₂ per passenger-kilometre.</li>
+      </ul>
+      <p class="display"><span class="v">T</span> = (<span class="v">t</span>, <span class="v">c</span>, <span class="v">e</span>)</p>
+      <p>Every way of travelling is a point in this three-dimensional space, and every travel decision you’ve made was a decision about which point you needed. Here are twelve of them.<sup class="ref">1</sup>
+        <span class="sidenote" role="note"><span class="n">1</span>Rough figures for a typical trip in a large European city or between two of them. They’re here to show the shape, not to settle an argument about your commute.</span>
+      </p>
+    </div>
+
+    <!-- ===== Figure 1: scatter + frontier + hatch + filters + accent overlay ===== -->
+    <figure class="figure">
+      <div class="panel">
+        <div class="controls">
+          <div>
+            <span class="control-label">Emissions of at most</span>
+            <div class="seg" id="f1-co2" role="group" aria-label="Emissions of at most">
+              <button type="button" data-value="999" aria-pressed="true">Any</button>
+              <button type="button" data-value="100" aria-pressed="false">≤ 100 g</button>
+              <button type="button" data-value="40" aria-pressed="false">≤ 40 g</button>
+            </div>
+          </div>
+          <button type="button" class="toggle" id="f1-toggle" aria-pressed="false" data-off="Show combined trips" data-on="Hide combined trips"><span class="toggle-dot"></span><span data-label>Show combined trips</span></button>
+        </div>
+        <div id="fig1"></div>
+        <p class="legend"><span class="k-circle"></span> you pay per trip<span class="k-square"></span> you pay to own it, whether or not you use it</p>
+        <p class="fig-note" id="f1-note" aria-live="polite"></p>
+      </div>
+      <figcaption class="caption"><b>Figure 1.</b>Time against cost, both on log scales; better is down and to the left. The hatched area is everywhere that no single mode reaches, and its edge is the Pareto frontier. Hover a point to see all three of its numbers.</figcaption>
+    </figure>
+
+    <div class="prose">
+      <h2><span class="section-no">1</span>The frontier</h2>
+      <p>Put two of these axes on a plane and the tradeoff turns into a shape. The corner you want is the bottom left, fast and cheap, and the staircase is the edge of what any single mode can do. Ask for low emissions in Figure 1 and watch the modes that can’t do it go hollow. The staircase slides up and to the right.</p>
+      <p>Now press <strong>Show combined trips</strong>. A folding bike and a train are each on the staircase alone; together they land inside the hatched area, somewhere nothing on its own can reach.</p>
+
+      <h2><span class="section-no">2</span>A trip is a stack</h2>
+      <p>Most real trips aren’t one mode. They’re a stack of them, with a transfer between each layer, and the transfers are where the time goes.</p>
+    </div>
+
+    <!-- ===== Figure 2: layer stack (HTML) beside a flow diagram (SVG) ===== -->
+    <figure class="figure">
+      <div class="panel">
+        <div style="display:grid;gap:32px;grid-template-columns:minmax(0,1fr) 360px" class="stack-grid">
+          <div id="fig2"></div>
+          <div>
+            <p style="font:14px/1.6 var(--sans);color:var(--ink-2);margin-bottom:12px">A 40 km trip across a city region, as three layers and the joins between them.</p>
+            <ol class="layers">
+              <li>
+                <div class="layer"><span class="layer-no">1</span><div class="layer-body"><div class="layer-top"><span class="layer-name">Folding bike</span><span class="layer-nums">12 min · $0.10</span></div><div class="layer-sub">Home to the station, 3 km</div></div></div>
+                <div class="glue"><span class="glue-line"></span><span>Fold it, carry it on: 2 min</span></div>
+              </li>
+              <li>
+                <div class="layer on"><span class="layer-no">2</span><div class="layer-body"><div class="layer-top"><span class="layer-name">Regional train</span><span class="layer-nums">22 min · $4.80</span></div><div class="layer-sub">34 km, every 15 minutes</div></div></div>
+                <div class="glue ours"><span class="glue-line"></span><span>Unfold and ride off: 1 min</span></div>
+              </li>
+              <li>
+                <div class="layer"><span class="layer-no">3</span><div class="layer-body"><div class="layer-top"><span class="layer-name">Folding bike</span><span class="layer-nums">11 min · $0.10</span></div><div class="layer-sub">Station to the door, 3 km</div></div></div>
+              </li>
+            </ol>
+            <dl class="facts">
+              <dt>Door to door</dt><dd>48 min, 1.2 min/km</dd>
+              <dt>Cost</dt><dd>$5.00, $0.13/km</dd>
+              <dt class="ours">Versus driving</dt><dd class="ours">About the same time, a third of the price, a fifth of the CO₂.</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+      <figcaption class="caption"><b>Figure 2.</b>A trip as a stack. Each layer is a mode; each join is a transfer you pay for in minutes. Solid orange joins are the ones the bike makes nearly free.</figcaption>
+    </figure>
+
+    <div class="prose">
+      <h2><span class="section-no">3</span>Turn the point into settings</h2>
+      <p>If a trip is a stack, then the mode isn’t a choice you make once. It’s a setting, and each setting moves one number. In Figure 3, pick a mode for the long middle leg and watch where the trip lands against driving.<sup class="ref">2</sup>
+        <span class="sidenote" role="note"><span class="n">2</span>The gray dots are the twelve single modes. The ring is driving, the thing to beat, and the orange band is everywhere the combinations can put you.</span>
+      </p>
+    </div>
+
+    <!-- ===== Figure 3: knob rows (control → number line → verdict) ===== -->
+    <figure class="figure">
+      <div class="panel">
+        <div class="knob-grid">
+          <div class="knob-head"><span>Setting</span><span><span class="k-ours"></span> Your trip<span class="k-target"></span> Driving<span class="k-reach"></span> reachable</span><span style="text-align:right">vs. driving</span></div>
+          <div class="knob-row">
+            <div class="knob-control">
+              <span class="control-label">Middle leg</span>
+              <div class="seg" id="f3-mode" role="group" aria-label="Middle leg">
+                <button type="button" data-value="bus" aria-pressed="false">Bus</button>
+                <button type="button" data-value="train" aria-pressed="true">Train</button>
+                <button type="button" data-value="hsr" aria-pressed="false">High-speed</button>
+              </div>
+            </div>
+            <div style="min-width:0"><div class="knob-axis"><span class="v">t</span> Minutes per km</div><div id="f3-t"></div></div>
+            <div class="knob-verdict" id="f3-tv"></div>
+          </div>
+          <div class="knob-row">
+            <div class="knob-control">
+              <label class="control-label" for="f3-share">Seats filled: <span id="f3-share-v" style="font-weight:600;color:var(--ink)">40%</span></label>
+              <input id="f3-share" class="range" type="range" min="10" max="100" step="10" value="40">
+            </div>
+            <div style="min-width:0"><div class="knob-axis"><span class="v">e</span> Grams CO₂ per km</div><div id="f3-e"></div></div>
+            <div class="knob-verdict" id="f3-ev"></div>
+          </div>
+        </div>
+      </div>
+      <figcaption class="caption"><b>Figure 3.</b>One row per number, with the setting that moves it. Better is on the left of every axis; time is on a log scale.</figcaption>
+    </figure>
+
+    <div class="prose">
+      <h2><span class="section-no">4</span>Where the minutes go</h2>
+      <p>The same stack, drawn as a path. The orange route is the one this post argues for; the gray ones are what most people do by default.</p>
+    </div>
+
+    <!-- ===== Figure 4: flow diagram ===== -->
+    <figure class="figure">
+      <div class="panel"><div id="fig4"></div></div>
+      <figcaption class="caption"><b>Figure 4.</b>Three ways to make the same 40 km trip. Dashed joins are waits you can’t control.</figcaption>
+    </figure>
+
+    <div class="prose">
+      <h2><span class="section-no">5</span>Trips move</h2>
+      <p>Travel gets sold as points. You pick the one closest to what you need, and when none is close enough, you build a stack. The interesting part is that a stack can sit somewhere no single point can.</p>
+      <p>If you have a trip that you think doesn’t fit, tell me about it.</p>
+
+      <div class="end-card">
+        <p class="ec-title">Plan a stacked trip.</p>
+        <p class="ec-body">A short guide to folding bikes, rail passes and the transfers that make them work.</p>
+        <div class="ec-actions">
+          <a class="button" href="#">Read the guide <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="button-quiet" href="#">Subscribe</a>
+        </div>
+      </div>
+
+      <h2 id="tables"><span class="section-no">Appendix</span>The numbers</h2>
+      <h3>Table 1. The twelve modes</h3>
+    </div>
+    <div class="figure" style="margin-top:24px">
+      <div class="table-wrap"><table class="table" id="t1"></table></div>
+      <p class="caption">Door-to-door averages; every figure is rough and rounded. Rows in orange are combinations, not single modes.</p>
+    </div>
+  </article>
+
+  <footer class="footer"><span>© 2026 Field Notes</span><span><a href="#">RSS</a> · <a href="#">Contact</a></span></footer>
+</div>
+
+<script src="folio.js"></script>
+<script>
+(() => {
+  const F = Folio;
+  /* ---------- data: one source of truth for every figure ---------- */
+  const COLORS = { muscle: "#0e3d7e", transit: "#2370cd", motor: "#6aabf1" };
+  const MODES = [
+    { id: "walk",  label: "Walking",         t: 12,   c: 0.006, e: 0,   g: "muscle",  own: false, pos: "left" },
+    { id: "bike",  label: "Bike",            t: 4,    c: 0.03,  e: 5,   g: "muscle",  own: true,  pos: "right" },
+    { id: "ebike", label: "E-bike",          t: 3,    c: 0.05,  e: 10,  g: "muscle",  own: true,  pos: "top" },
+    { id: "scoot", label: "Shared scooter",  t: 3.5,  c: 0.40,  e: 35,  g: "motor",   own: false, pos: "right" },
+    { id: "bus",   label: "City bus",        t: 4.5,  c: 0.12,  e: 95,  g: "transit", own: false, pos: "right" },
+    { id: "metro", label: "Metro",           t: 2.5,  c: 0.12,  e: 30,  g: "transit", own: false, pos: "top" },
+    { id: "car",   label: "Own car",         t: 1.8,  c: 0.45,  e: 170, g: "motor",   own: true,  pos: "right" },
+    { id: "taxi",  label: "Ride-hail",       t: 2.0,  c: 1.80,  e: 170, g: "motor",   own: false, pos: "right" },
+    { id: "coach", label: "Coach",           t: 0.9,  c: 0.06,  e: 30,  g: "transit", own: false, pos: "bottom" },
+    { id: "rail",  label: "Intercity rail",  t: 0.5,  c: 0.15,  e: 35,  g: "transit", own: false, pos: "right" },
+    { id: "hsr",   label: "High-speed rail", t: 0.3,  c: 0.22,  e: 25,  g: "transit", own: false, pos: "top" },
+    { id: "plane", label: "Plane",           t: 0.25, c: 0.12,  e: 250, g: "motor",   own: false, pos: "left" },
+  ];
+  const COMBOS = [
+    { label: "Bike + rail",  t: 0.6,  c: 0.08, e: 20, pos: "bottom" },
+    { label: "Bike + coach", t: 1.1,  c: 0.04, e: 22, pos: "bottom" },
+    { label: "Bike + metro", t: 2.2,  c: 0.045, e: 18, pos: "right" },
+  ];
+  const tip = (m) => `<b>${m.label}</b><br><span class="mono">${m.t} min/km · ${F.fmt.money(m.c)}/km · ${m.e} g CO₂</span>`;
+  const T_TICKS = [0.2, 0.5, 1, 2, 5, 10].map((v) => ({ v, label: `${v} min` }));
+  const C_TICKS = F.logTicks(0.005, 3, F.fmt.money);
+
+  /* ---------- Hero cube ---------- */
+  const hero = F.cube(document.getElementById("hero"), {
+    axes: [
+      { name: "minutes per km →", short: "time", letter: "t", range: [0.15, 20], log: true, ticks: [0.2, 1, 10].map((v) => ({ v, label: `${v} min` })) },
+      { name: "$ per km →", short: "cost", letter: "c", range: [0.004, 3], log: true, ticks: [0.01, 0.1, 1].map((v) => ({ v, label: F.fmt.money(v) })) },
+      { name: "g CO₂ per km →", short: "CO₂", letter: "e", range: [0, 280], log: false, ticks: [0, 100, 200].map((v) => ({ v, label: `${v} g` })) },
+    ],
+    points: MODES.map((m) => ({ label: m.label, x: m.t, y: m.c, z: m.e, color: COLORS[m.g], showLabel: ["walk", "car", "plane", "hsr"].includes(m.id) })),
+    ours: COMBOS.map((m) => ({ label: m.label, x: m.t, y: m.c, z: m.e })),
+    box: { x: [0.15, 1], y: [0.004, 0.1], z: [0, 40] },
+  });
+  F.toggle(document.getElementById("hero-toggle"), (on) => hero.setOurs(on));
+
+  /* ---------- Figure 1 ---------- */
+  let maxCo2 = 999, combos = false;
+  const KEEP = ["walk", "car", "plane", "coach"]; // labels that survive on phones
+  const fig1Points = () => MODES.map((m) => ({ id: m.id, label: m.label, x: m.t, y: m.c, shape: m.own ? "square" : "circle", pos: m.pos, dim: m.e > maxCo2, keep: KEEP.includes(m.id), tip: tip(m) }));
+  const fig1 = F.scatter(document.getElementById("fig1"), {
+    width: 1040, height: 520, responsive: true,
+    x: { domain: [0.15, 20], log: true, ticks: T_TICKS, title: "minutes per km →" },
+    y: { domain: [0.004, 3], log: true, ticks: C_TICKS, title: "↑ $ per km" },
+    points: fig1Points(), emptyLabel: "Nothing gets here alone",
+    ariaLabel: "Twelve ways to travel by time and cost per kilometre, with modes over the emissions limit shown hollow.",
+  });
+  const note = document.getElementById("f1-note");
+  const renderNote = () => {
+    const ok = MODES.filter((m) => m.e <= maxCo2);
+    const fastest = ok.reduce((a, b) => (b.t < a.t ? b : a)), cheapest = ok.reduce((a, b) => (b.c < a.c ? b : a));
+    note.innerHTML = `<strong>${ok.length} of ${MODES.length}</strong> modes qualify. The fastest is ${fastest.label} at ${fastest.t} min/km; the cheapest is ${cheapest.label}, at ${F.fmt.money(cheapest.c)}/km.` +
+      (combos ? ` <span class="accent">Combined with a folding bike, rail gets you ${COMBOS[0].t} min/km for ${F.fmt.money(COMBOS[0].c)}/km.</span>` : "");
+  };
+  const redraw1 = () => { fig1.update({ points: fig1Points(), overlay: combos ? { points: COMBOS.filter((m) => m.e <= maxCo2).map((m) => ({ label: m.label, x: m.t, y: m.c, pos: m.pos })) } : null }); renderNote(); };
+  F.seg(document.getElementById("f1-co2"), (v) => { maxCo2 = +v; redraw1(); });
+  F.toggle(document.getElementById("f1-toggle"), (on) => { combos = on; redraw1(); });
+  renderNote();
+
+  /* ---------- Figure 2: small scatter of the stack as a path ---------- */
+  const s2 = F.scatter(document.getElementById("fig2"), {
+    width: 640, height: 380, frontier: false,
+    x: { domain: [0.15, 20], log: true, ticks: [0.2, 1, 10].map((v) => ({ v, label: `${v} min` })), title: "minutes per km →" },
+    y: { domain: [0.004, 3], log: true, ticks: C_TICKS, title: "↑ $ per km" },
+    points: MODES.map((m) => ({ x: m.t, y: m.c, shape: m.own ? "square" : "circle", dim: !["bike", "rail", "car"].includes(m.id), label: ["bike", "rail", "car"].includes(m.id) ? m.label : null, pos: m.pos, tip: tip(m) })),
+  });
+  // hand-drawn path through the layers: the same draw-on recipe as the overlay
+  F.onVisible(s2.svg, () => {
+    const sx = F.log([0.15, 20], [64, 626]), sy = F.log([0.004, 3], [336, 14]);
+    const pts = [[4, 0.03], [0.5, 0.15], [1.2, 0.13]];
+    const d = pts.map((p, i) => `${i ? "L" : "M"} ${sx(p[0])} ${sy(p[1])}`).join(" ");
+    F.svgEl("path", { d, pathLength: 1, fill: "none", stroke: "var(--accent)", "stroke-width": 2, "stroke-dasharray": 1, class: "draw-on" }, s2.svg);
+    const g = F.svgEl("g", { class: "pop-in", style: { animationDelay: "900ms" } }, s2.svg);
+    F.svgEl("circle", { cx: sx(1.2), cy: sy(0.13), r: 5.5, fill: "var(--accent)", stroke: "var(--panel)", "stroke-width": 1.75 }, g);
+    F.svgEl("text", { x: sx(1.2) + 10, y: sy(0.13) + 16, "text-anchor": "start", class: "annot", text: "the whole trip" }, g);
+  });
+
+  /* ---------- Figure 3: knob rows ---------- */
+  const LEG = { bus: { t: 3.2, e: 60 }, train: { t: 1.2, e: 25 }, hsr: { t: 0.9, e: 20 } };
+  const CAR = MODES.find((m) => m.id === "car");
+  const lineT = F.numberLine(document.getElementById("f3-t"), {
+    domain: [0.15, 20], log: true, ticks: T_TICKS, ghosts: MODES.map((m) => ({ v: m.t, shape: m.own ? "square" : "circle" })),
+    target: { v: CAR.t, label: `${CAR.t} min` }, reach: [0.6, 2.2],
+  });
+  const lineE = F.numberLine(document.getElementById("f3-e"), {
+    domain: [0, 260], log: false, ticks: [0, 50, 100, 150, 200, 250].map((v) => ({ v, label: `${v} g` })), ghosts: MODES.map((m) => ({ v: m.e })),
+    target: { v: CAR.e, label: `${CAR.e} g` }, reach: [8, 60],
+  });
+  let mode = "train", share = 40;
+  const verdict = (el, v) => { el.innerHTML = `<span class="${v.cls}">${v.text}</span>`; };
+  const render3 = () => {
+    const leg = LEG[mode], t = leg.t, e = Math.round(leg.e * (40 / share)); // emissions per seat fall as seats fill
+    lineT.setOurs(t, `${t} min`); lineE.setOurs(e, `${e} g`);
+    verdict(document.getElementById("f3-tv"), F.fmt.ratio(t, CAR.t));
+    verdict(document.getElementById("f3-ev"), F.fmt.ratio(e, CAR.e, "cleaner", "dirtier"));
+  };
+  F.seg(document.getElementById("f3-mode"), (v) => { mode = v; render3(); });
+  F.range(document.getElementById("f3-share"), (v) => { share = v; document.getElementById("f3-share-v").textContent = `${v}%`; render3(); });
+  render3();
+
+  /* ---------- Figure 4: flow ---------- */
+  F.flow(document.getElementById("fig4"), {
+    width: 760, height: 300, ariaLabel: "Three routes for the same trip: drive, bus and train, or folding bike and train.",
+    nodes: [
+      { id: "home", x: 4, y: 122, w: 100, title: "Home", sub: "0 km" },
+      { id: "car", x: 250, y: 14, w: 200, title: "Drive", sub: "40 km · 45 min + parking", kind: "muted" },
+      { id: "bus", x: 170, y: 122, w: 150, title: "Bus to station", sub: "3 km · 14 min" },
+      { id: "bike", x: 170, y: 228, w: 150, title: "Folding bike", sub: "3 km · 12 min", kind: "ours" },
+      { id: "train", x: 400, y: 176, w: 160, title: "Regional train", sub: "34 km · 22 min", kind: "ours" },
+      { id: "work", x: 646, y: 122, w: 110, title: "Office", sub: "40 km" },
+    ],
+    edges: [
+      { from: "home", to: "car", dashed: true },
+      { from: "car", to: "work", label: "find a space: 10 min", dashed: true },
+      { from: "home", to: "bus" },
+      { from: "bus", to: "train", label: "wait: 8 min", dashed: true },
+      { from: "home", to: "bike", ours: true },
+      { from: "bike", to: "train", ours: true, label: "fold: 2 min" },
+      { from: "train", to: "work", ours: true, label: "last 3 km" },
+    ],
+  });
+
+  /* ---------- Table ---------- */
+  const t1 = document.getElementById("t1");
+  const row = (m, cls = "") => `<tr class="${cls}"><td class="name">${m.label}</td><td class="num">${m.t} min</td><td class="num">${F.fmt.money(m.c)}<span class="sub">${m.own ? "own it" : "per trip"}</span></td><td class="num">${m.e} g</td></tr>`;
+  t1.innerHTML = `<thead><tr><th scope="col">Mode</th><th scope="col"><span class="v">t</span> per km</th><th scope="col"><span class="v">c</span> per km</th><th scope="col"><span class="v">e</span> CO₂ per km</th></tr></thead><tbody>` +
+    `<tr><th scope="colgroup" colspan="4" class="group-row">Single modes</th></tr>` + MODES.map((m) => row(m)).join("") +
+    `<tr><th scope="colgroup" colspan="4" class="group-row">Combinations</th></tr>` + COMBOS.map((m) => row(m, "ours")).join("") + `</tbody>`;
+})();
+</script>
+<style>
+  @media (max-width: 900px) { .folio .stack-grid { grid-template-columns: minmax(0,1fr) !important; } }
+</style>
+</body>
+</html>

@@ -6,6 +6,8 @@ A TanStack Start site. The front page is a plain list of posts; each post is a f
 
 | Path | What it is |
 |---|---|
+| `.claude/skills/folio/` | The folio skill: writing rules, figure catalogue, design system, figure kit, template and build script |
+| `CLAUDE.md` | How to write a post here, and the decisions already made |
 | `posts/<slug>/index.html` | A post's source, written with the `folio` skill |
 | `posts/<slug>/index.dist.html` | The built, self-contained post (what gets published) |
 | `scripts/sync-posts.mjs` | Copies every `index.dist.html` into `content/posts/` and writes `content/posts/index.json` (title, date, read time, read from the post itself) |
@@ -14,8 +16,8 @@ A TanStack Start site. The front page is a plain list of posts; each post is a f
 
 ## Add a post
 
-1. Write it in `posts/<slug>/index.html` and build it:
-   `python C:/Users/DELL/.claude/skills/folio/scripts/build.py posts/<slug>/index.html -o posts/<slug>/index.dist.html`
+1. Write it in `posts/<slug>/index.html` with the folio skill (`.claude/skills/folio/`, which Claude Code loads automatically in this repo), then build it:
+   `python .claude/skills/folio/scripts/build.py posts/<slug>/index.html` (this writes `posts/<slug>/index.dist.html`)
 2. `npm run dev` (or `npm run build`). The sync step picks it up and the front page lists it, newest first, by the byline date.
 
 To keep a post off the site, add `<meta name="draft" content="true">` to its `<head>`.
