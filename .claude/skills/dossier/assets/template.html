@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anatomy of an Automated No</title>
+<meta name="description" content="A fictional loan application, followed through every stage of an automated lending system: what each piece of software does, where each one is known to fail, and how small errors add up to a wrong answer nobody checks.">
+<!-- DEMO: everything in this story is invented. Copy this file, then replace every word. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..600;1,8..60,300..500&display=swap">
+<link rel="stylesheet" href="dossier.css">
+<style>
+  html, body { margin: 0; background: #29292c; }
+</style>
+</head>
+<body>
+<div class="dossier" data-theme="signal">
+
+  <!-- ===================================================================
+       0. COLD OPEN: two lines over the 3D scene, then context, then the title
+       =================================================================== -->
+  <section class="dz-hero" aria-label="Introduction">
+    <div class="dz-hero-pin">
+      <header class="dz-top">
+        <a class="brand" href="/">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21"/><path d="M6 17 L12 6 L18 17 Z" fill="currentColor" stroke="none"/></svg>
+          Haseeb Arshad
+        </a>
+        <nav aria-label="Site"><a href="/">Writing</a><a href="https://haseebarshad.me">About</a></nav>
+      </header>
+
+      <canvas class="dz-backdrop" data-scene="city" data-seed="7" role="img" aria-label="A town seen from the air. The camera slowly descends towards one low building on a corner."></canvas>
+
+      <div class="dz-hero-step">
+        <p class="dz-ink is-hook"><span>An algorithm refused the loan for this bakery</span></p>
+        <p class="dz-ink is-hook is-late"><span>Its reasons were wrong</span></p>
+        <span class="dz-cue is-late">Scroll to begin</span>
+      </div>
+      <div class="dz-hero-step">
+        <p class="dz-ink"><span>Lenders hand more of each decision to software every year. It reads the documents, checks the records and scores the risk before a person looks.</span></p>
+      </div>
+      <div class="dz-hero-step">
+        <p class="dz-ink"><span>This story follows one application through that machine, and shows where each step can go wrong.</span></p>
+      </div>
+      <div class="dz-hero-step">
+        <h1 class="dz-title">Anatomy of an Automated No</h1>
+        <div class="byline"><span>Haseeb Arshad</span><span>December 3, 2026</span><span>12 min read · 6 chapters</span></div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="dz-chapnav" data-chapters="Documents|Records|Score|Review|Decision|Aftermath"></nav>
+
+  <!-- ===================================================================
+       1. ORIENTATION: the misunderstanding, the contract, the frame, the tool
+       =================================================================== -->
+  <section class="dz-paper">
+    <div class="dz-prose">
+      <p>Automated lending is usually described as one system that decides. In practice it is a chain of smaller programs, each passing its answer to the next, and each trusted a little more than it should be.</p>
+      <p>This story is fictional and simplified. The applicant, the lender and the town are invented. The kinds of software are not.</p>
+      <p>We follow one application through five stages: <a class="dz-chap" href="#ch-1"><b>1</b><span>Documents</span></a>, <a class="dz-chap" href="#ch-2"><b>2</b><span>Records</span></a>, <a class="dz-chap" href="#ch-3"><b>3</b><span>Score</span></a>, <a class="dz-chap" href="#ch-4"><b>4</b><span>Review</span></a> and <a class="dz-chap" href="#ch-5"><b>5</b><span>Decision</span></a>. Then, in <a class="dz-chap" href="#ch-6"><b>6</b><span>Aftermath</span></a>, we look at what the paperwork missed.</p>
+      <aside class="dz-note is-aside">
+        <p>A note with an icon in its corner opens a longer version. Try this one.</p>
+        <div class="dz-note-more">
+          <h4>How to read this story</h4>
+          <h5>Cards</h5>
+          <p>The white cards tell the story, one step at a time. They carry everything you need to follow it.</p>
+          <h5>Screens</h5>
+          <p>The screen behind the cards shows what the people in the story would see at that step.</p>
+          <h5>Notes</h5>
+          <p>The yellow notes explain the technology and where it is known to fail. Their sources are listed at the end.</p>
+        </div>
+      </aside>
+      <p>Throughout, yellow notes explain how each tool works and where it is known to fail. The story is invented so that every step can be shown; the failures it shows are the ordinary kind.</p>
+      <p class="dz-pivot">It begins with a payslip.</p>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       2. THE WALK-THROUGH: one case, five stages, inside the system's screen
+       Step numbers below are 1-based within this stage; 0 = before the first card.
+       =================================================================== -->
+  <section class="dz-stage" id="console" data-cam-start="0.5 0.52 1.05">
+    <div class="dz-pin">
+      <div class="dz-device">
+        <div class="dz-screen" aria-hidden="true">
+          <div class="ui-app">
+            <div class="ui-bar">
+              <span class="ui-lights"><i></i><i></i><i></i></span>
+              <span class="ui-logo"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M10 2 18 17H2z"/><path d="M10 8v4"/></svg>Clearline<br>Credit decision system</span>
+              <span class="sp"></span>
+              <span class="ui-avatar">PR</span>
+            </div>
+            <div class="ui-body">
+              <!-- side panels: one at a time -->
+              <div class="ui-side">
+                <div class="ui-layer" data-when="0-1" data-enter="left">
+                  <p class="ui-h">Application queue</p>
+                  <p class="ui-sub">This week · 1,360 open</p>
+                  <div class="ui-list">
+                    <div class="ui-row is-dim"><span class="ic">BL</span><div><div class="t">B. Lindqvist</div><div class="s">Vehicle · $9,500</div></div><span class="v">NEW</span></div>
+                    <div class="ui-row" data-hot="1"><span class="ic">MO</span><div><div class="t">Maya Okafor</div><div class="s">Small business · $18,000</div></div><span class="v">NEW</span></div>
+                    <div class="ui-row is-dim"><span class="ic">TR</span><div><div class="t">T. Ruiz</div><div class="s">Home repair · $6,200</div></div><span class="v">NEW</span></div>
+                    <div class="ui-row is-dim"><span class="ic">AK</span><div><div class="t">A. Kowalczyk</div><div class="s">Small business · $25,000</div></div><span class="v">NEW</span></div>
+                    <div class="ui-row is-dim"><span class="ic">JD</span><div><div class="t">J. Dube</div><div class="s">Personal · $3,000</div></div><span class="v">NEW</span></div>
+                  </div>
+                </div>
+
+                <div class="ui-layer" data-when="2-3" data-enter="up">
+                  <span class="ui-back">← Back</span>
+                  <p class="ui-h">Income documents</p>
+                  <div class="ui-scan">
+                    <div class="hd"><span>PAYSLIP · MARCH</span><span>OKAFOR, M.</span></div>
+                    <div class="ln"><span>City General Hospital</span><span class="ui-ocr" data-read="SALARY · 2,100">2,100.00</span></div>
+                    <div class="ln"><span>Night allowance</span><span>incl.</span></div>
+                    <div class="ln"><span>Carewell Nursing Agency</span><span class="ui-ocr" data-read="AGENCY · 1,300" data-hot-read="IRREGULAR · ×0.5" data-hot="3-">1,300.00</span></div>
+                    <div class="ln"><span>Pay period</span><span>01–31 MAR</span></div>
+                  </div>
+                  <div class="ui-readout" data-when="3" data-enter="up">Monthly income read: <b data-type>$2,750</b></div>
+                </div>
+
+                <div class="ui-layer" data-when="4" data-enter="up">
+                  <span class="ui-back">← Back</span>
+                  <p class="ui-h">Record checks</p>
+                  <p class="ui-sub">Purchased from 3 data brokers</p>
+                  <div class="ui-list">
+                    <div class="ui-row"><span class="ic">CR</span><div><div class="t">Credit file</div><div class="s">2 accounts · 3 years</div></div><span class="v" data-count="2">0</span></div>
+                    <div class="ui-row"><span class="ic">AD</span><div><div class="t">Address history</div><div class="s">Flat 3, 14 Wharf Road</div></div><span class="v" data-count="4">0</span></div>
+                    <div class="ui-row"><span class="ic">PH</span><div><div class="t">Phone records</div><div class="s">1 number since 2019</div></div><span class="v" data-count="1">0</span></div>
+                    <div class="ui-row is-hot is-bad"><span class="ic">LK</span><div><div class="t">Linked people</div><div class="s">Shared address</div></div><span class="v" data-count="4">0</span></div>
+                  </div>
+                </div>
+
+                <div class="ui-layer" data-when="5-6" data-enter="up">
+                  <span class="ui-back">← Back</span>
+                  <p class="ui-h">Link analysis</p>
+                  <p class="ui-sub">Flat 3, 14 Wharf Road</p>
+                  <svg class="ui-graph" viewBox="0 0 300 250" data-graph='{"label":"M. OKAFOR","seed":9,"rings":[{"n":4,"r":0.48,"cls":"g-c","hot":2},{"n":9,"r":0.95,"cls":"g-a"}]}'></svg>
+                  <div class="ui-legend" style="margin-top:8px"><span style="--c:var(--amber)">Earlier tenants</span><span style="--c:var(--alert)">Defaulted</span><span style="--c:var(--ice)">Other links</span></div>
+                </div>
+
+                <div class="ui-layer" data-when="7" data-enter="up">
+                  <p class="ui-h">Risk model</p>
+                  <span class="ui-k">Risk score</span>
+                  <div class="ui-big"><span data-count="7.4">0.0</span><small> / 10</small></div>
+                  <div class="ui-score"><i class="f" style="--i:0"></i><i class="f" style="--i:1"></i><i class="f" style="--i:2"></i><i class="f" style="--i:3"></i><i class="f" style="--i:4"></i><i class="f" style="--i:5"></i><i class="f" style="--i:6"></i><i></i><i></i><i></i></div>
+                  <div class="ui-scale"><span>LOW</span><span>REVIEW ≥ 7</span><span>HIGH</span></div>
+                  <div class="ui-sep"></div>
+                  <span class="ui-k">Signals combined</span>
+                  <div class="ui-big" style="font-size:34px"><span data-count="212">0</span></div>
+                </div>
+
+                <div class="ui-layer" data-when="8" data-enter="up">
+                  <p class="ui-h">Top reasons</p>
+                  <p class="ui-sub">Score 7.4 · sent for review</p>
+                  <div class="ui-list">
+                    <div class="ui-row is-bad"><span class="ic">1</span><div><div class="t">Irregular income</div><div class="s">Document reader</div></div><span class="v">+1.9</span></div>
+                    <div class="ui-row is-bad"><span class="ic">2</span><div><div class="t">Linked defaults</div><div class="s">Link analysis</div></div><span class="v">+1.6</span></div>
+                    <div class="ui-row is-bad"><span class="ic">3</span><div><div class="t">District risk</div><div class="s">Postcode model</div></div><span class="v">+1.2</span></div>
+                    <div class="ui-row is-bad"><span class="ic">4</span><div><div class="t">Short credit history</div><div class="s">Credit file</div></div><span class="v">+0.7</span></div>
+                  </div>
+                </div>
+
+                <div class="ui-layer" data-when="9-11" data-enter="up">
+                  <p class="ui-h">Manual review</p>
+                  <p class="ui-sub">Case 4471-M · reviewer P. Rao</p>
+                  <div class="ui-list">
+                    <div class="ui-row" id="btn-income"><span class="ic">IN</span><div><div class="t">Income check</div><div class="s">6 scanned pages</div></div><span class="v">OPEN</span></div>
+                    <div class="ui-row"><span class="ic">LK</span><div><div class="t">Linked people</div><div class="s">4 records</div></div><span class="v">OPEN</span></div>
+                    <div class="ui-row"><span class="ic">PC</span><div><div class="t">District risk</div><div class="s">Model output</div></div><span class="v">OPEN</span></div>
+                  </div>
+                  <div class="ui-btns">
+                    <span class="ui-btn">Escalate</span>
+                    <span class="ui-btn is-primary" id="btn-agree" data-hot="11-">Agree with model</span>
+                  </div>
+                </div>
+
+                <div class="ui-layer" data-when="12-" data-enter="up">
+                  <p class="ui-h">Decision</p>
+                  <p class="ui-sub">Case 4471-M · closed</p>
+                  <div class="ui-tiles">
+                    <div class="ui-tile is-bad is-full"><span class="ui-k">Outcome</span><span class="val">Declined</span></div>
+                    <div class="ui-tile"><span class="ui-k">Confidence</span><span class="val"><span data-count="91">0</span>%</span></div>
+                    <div class="ui-tile is-good"><span class="ui-k">Review</span><span class="val">Complete</span></div>
+                    <div class="ui-tile"><span class="ui-k">Reasons sent</span><span class="val">2</span></div>
+                    <div class="ui-tile"><span class="ui-k">Review time</span><span class="val">3m 12s</span></div>
+                  </div>
+                  <div class="ui-readout" data-when="13" data-enter="up" style="border-color:var(--ok)">Audit flag: <b style="color:var(--ok)">CORRECT DECLINE</b></div>
+                </div>
+              </div>
+
+              <!-- main: the map, held by data-cam on the steps -->
+              <div class="ui-main">
+                <svg class="ui-map dz-cam" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" data-map="4">
+                  <g>
+                    <polygon class="ui-heat" data-when="6-8" points="380,320 650,276 724,462 664,606 430,622 352,470"/>
+                    <polygon class="ui-zone" data-when="1-11" points="553.5,443.3 494.8,455.8 486.5,416.7 545.2,404.2"/>
+                    <polygon class="ui-zone is-alert" data-when="12-" points="553.5,443.3 494.8,455.8 486.5,416.7 545.2,404.2"/>
+                    <polygon class="ui-zone is-target is-dashed" data-when="4-5" points="320.5,650 285.3,657.4 279.5,630 314.7,622.6"/>
+                    <circle class="ui-dot" data-when="4-5" cx="300" cy="640" r="4"/>
+                    <text class="ui-maplabel" x="500" y="398" data-when="1-3">Fenner St · Unit 9</text>
+                    <text class="ui-maplabel" x="262" y="616" data-when="4-5">14 Wharf Rd</text>
+                    <text class="ui-maplabel" x="452" y="312" data-when="6-8">District 7 · risk 0.71</text>
+                    <g class="ui-maptag" data-when="12-"><rect x="497" y="386" width="44" height="11" rx="2"/><text x="501" y="393.6">DECLINED</text></g>
+                  </g>
+                </svg>
+                <div class="ui-compass">N</div>
+                <div class="ui-tools"><i>◎</i><i>+</i><i>−</i></div>
+                <div class="ui-pill" data-when="9-11" data-enter="down">Review window <b data-countdown="240">04:00</b></div>
+                <div class="ui-float" data-when="10" data-enter="up">
+                  <span class="ui-k">Income check</span>
+                  <p class="ui-h" style="margin:6px 0 4px">Read: <span style="color:var(--target)">$2,750 / month</span></p>
+                  <p class="ui-sub" style="margin:0">Field confidence 0.82 · 6 pages · 2 layouts</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dz-steps">
+      <!-- Chapter 1: Documents -->
+      <div class="dz-step" id="ch-1" data-chapter="1" data-cam="0.52 0.47 2.2">
+        <div class="dz-card-wrap"><div class="dz-card">
+          <p>Maya Okafor, 34, asks a lender for $18,000 to open a bakery in an empty shop on Fenner Street. Her application joins 1,360 others that week.</p>
+        </div></div>
+      </div>
+      <div class="dz-step" data-chapter="1">
+        <div class="dz-card-wrap"><div class="dz-card">
+          <p>She uploads three months of payslips from her two jobs: nights at the city hospital, and extra shifts through a nursing agency.</p>
+        </div>
+        <aside class="dz-note">
+          <p>Document readers use optical character recognition (OCR) to turn a scan into text, then a second model guesses which number means what. Unfamiliar layouts are a common source of misread fields.</p>
+          <div class="dz-note-more">
+            <h4>Reading documents by machine</h4>
+            <h5>How it reads</h5>
+            <p>OCR finds characters in an image. An extraction model then labels them: this figure is gross pay, this one is tax. Both are trained on examples, so a layout the model has rarely seen, like a payslip from a second employer, is read with less certainty.</p>
+            <h5>Who checks</h5>
+            <p>Most systems give each field a confidence score. Whether a person ever looks at a low-confidence field depends on the lender’s rules, not on the software.</p>
+          </div>
+        </aside></div>
+      </div>
+      <div class="dz-step" data-chapter="1">
+        <div class="dz-card-wrap"><div class="dz-card">
+          <p>The reader records her hospital salary. It files the agency payments as “irregular income”, which the lender’s rules count at half.</p>
+        </div></div>
+      </div>
+
+      <!-- Chapter 2: Records -->
+      <div class="dz-step" id="ch-2" data-chapter="2" data-cam="0.3 0.67 2.6">
+        <div class="dz-card-wrap"><div class="dz-card">
+          <p>Next, the system checks her against records bought from <span class="dz-term" data-def="Companies that collect and sell personal records, such as past addresses and phone numbers, gathered from many sources.">data brokers</span>: past addresses, phone numbers and the people linked to them.</p>
+        </div>
+        <aside class="dz-note">
+          <p>Matching software decides which records belong to the same person by comparing names, addresses and phone numbers. Shared flats and reused numbers can tie strangers together.</p>
+          <div class="dz-note-more">
+            <h4>Entity resolution</h4>
+            <h5>How records are matched</h5>
+            <p>When records from different sources disagree, software scores how likely two of them are to describe one person. A shared address raises that score; so does a phone number that was once someone else’s.</p>
+            <h5>The threshold</h5>
+            <p>Set the threshold low and strangers merge. Set it high and real links are missed. Lenders choose the threshold.</p>
+          </div>
+        </aside></div>
+      </div>
+      <div class="dz-step" data-chapter="2">
+        <div class="dz-card-wrap"><div class="dz-card">
+          <h3>Link analysis</h3>
+          <p>Her flat is linked to four earlier tenants. Two of them defaulted on loans. The system counts the link against her.</p>
+        </div></div>
+      </div>
+      <div class="dz-step" data-chapter="2" data-cam="0.53 0.46 1.25" data-mode="map">
+        <div class="dz-card-wrap"><div class="dz-card">
+          <p>Her postcode counts too. The model rates the district around Fenner Street as high risk, based on years of past repayments there.</p>
+        </div>
+        <aside class="dz-note">
+          <p>Lenders can’t score people on race or religion, but a postcode can carry the same pattern. A model trained on past lending can learn old habits through a variable that looks neutral.</p>
+        </aside></div>
+      </div>
+
+      <!-- Chapter 3: Score -->
+      <div class="dz-step" id="ch-3" data-chapter="3" data-mode="">
+        <div class="dz-card-wrap"><div class="dz-card">
+          <p>The model combines 212 signals into one number. Maya scores 7.4 out of 10 for risk.</p>
+        </div></div>
+      </div>
+      <div class="dz-step" data-chapter="3" data-gap="short">
+        <div class="dz-card-wrap"><div class="dz-card">
+          <p>Anything scoring 7 or more goes to a person, with the model’s top reasons attached.</p>
+        </div></div>
+      </div>
+
+      <!-- Chapter 4: Review -->
+      <div class="dz-step" id="ch-4" data-chapter="4" data-cam="0.52 0.47 1.8">
+        <div class="dz-card-wrap"><div class="dz-card">
+          <p>Priya, the <span class="dz-term" data-def="The person at a lender who checks an application and approves or refuses it.">underwriter</span> on shift, has 41 applications waiting. The target is four minutes each.</p>
+        </div>
+        <aside class="dz-note">
+          <p>When software shows a score with reasons, the people reviewing it tend to accept it, more so under time pressure. Researchers call this automation bias.</p>
+        </aside></div>
+      </div>
+      <div class="dz-step" data-chapter="4" data-click="#btn-income">
+        <div class="dz-card-wrap"><div class="dz-card">
+          <p>She opens the income check. The scans are hard to read, and checking them by hand would take most of her four minutes.</p>
+        </div></div>
+      </div>
+      <div class="dz-step" data-chapter="4" data-click="#btn-agree" data-gap="short">
+        <div class="dz-card-wrap"><div class="dz-card">
+          <p>She agrees with the model and moves on.</p>
+        </div></div>
+      </div>
+
+      <!-- Chapter 5: Decision (the system's own verdict) -->
+      <div class="dz-step" id="ch-5" data-chapter="5" data-cam="0.52 0.48 2.6">
+        <div class="dz-card-wrap"><div class="dz-card">
+          <p>The system declines the application and writes the letter. It gives two reasons: “income” and “credit history”.</p>
+        </div></div>
+      </div>
+      <div class="dz-step" data-chapter="5">
+        <div class="dz-card-wrap"><div class="dz-card">
+          <p>In the lender’s records, the case closes as a correct decision, reviewed by a person in three minutes and twelve seconds.</p>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- A pivot on paper between two stages: one line that turns the story. -->
+  <section class="dz-paper is-tight">
+    <div class="dz-prose">
+      <p class="dz-pivot">That is the lender’s record. Maya kept one of her own.</p>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       3–5. THE COUNTER-RECORD, THEN THE CASCADE: outside sources, then the review
+       =================================================================== -->
+  <section class="dz-stage" id="record">
+    <div class="dz-pin">
+      <div class="dz-device">
+        <div class="dz-screen" aria-hidden="true">
+          <div class="ui-browser">
+            <div class="ui-tabs">
+              <span class="ui-lights"><i></i><i></i><i></i></span>
+              <span class="ui-navbtns"><span>←</span><span>→</span><span>↻</span></span>
+              <span class="ui-search">Search</span>
+              <span class="ui-tab" data-hot="0-1" style="--c:var(--ice)"><i class="fav"></i><span class="nm">Inbox — Maya Okafor</span></span>
+              <span class="ui-tab" data-when="2-" data-hot="2-4" style="--c:var(--alert)"><i class="fav"></i><span class="nm">The bakery that never opened</span></span>
+              <span class="ui-tab" id="tab-doc" data-when="5-" data-hot="5-" style="--c:var(--amber)"><i class="fav"></i><span class="nm">case_review_4471.pdf</span></span>
+            </div>
+            <div class="ui-pages">
+              <div class="ui-page" data-when="0-1">
+                <div class="ui-mail">
+                  <div class="ui-mail-item"><div class="top"><span class="from">Maya Okafor</span><span class="when">MAR 3</span></div><div class="subj">Re: Your application 4471-M</div><div class="snip">I think my income was read wrong. Attached is a letter from Carewell Nursing showing my weekly shifts since 2020…</div></div>
+                  <div class="ui-mail-item is-auto"><div class="top"><span class="from">Lending Support</span><span class="when">MAR 3</span></div><div class="subj">Automatic reply</div><div class="snip">Thank you for contacting us. Every decision follows a thorough assessment of your circumstances…</div></div>
+                  <div class="ui-mail-item" data-when="1-" data-enter="up"><div class="top"><span class="from">Maya Okafor</span><span class="when">MAR 17</span></div><div class="subj">Second request: please review 4471-M</div><div class="snip">I haven’t heard back. Could a person look at the payslips?</div></div>
+                  <div class="ui-mail-item is-auto" data-when="1-" data-enter="up"><div class="top"><span class="from">Lending Support</span><span class="when">MAR 17</span></div><div class="subj">Automatic reply</div><div class="snip">Thank you for contacting us. Every decision follows a thorough assessment of your circumstances…</div></div>
+                </div>
+              </div>
+
+              <div class="ui-page" data-when="2-4">
+                <div class="ui-news">
+                  <div class="ui-mast"><i>F</i>The Fenner Weekly</div>
+                  <div class="ui-news-grid">
+                    <div>
+                      <span class="ui-kick">● Local · four months later</span>
+                      <h2 class="ui-headline">The bakery that never opened</h2>
+                      <p class="ui-standfirst">Five Fenner Street applicants were refused small-business loans this spring. We asked why.</p>
+                      <div class="ui-fact" data-when="3-" data-enter="up"><b>Income:</b> weekly agency shifts since 2020. Real pay $3,400 a month, not $2,750.</div>
+                      <div class="ui-fact" data-when="4-" data-enter="up"><b>Linked tenants:</b> moved out before she moved in. She never met them.</div>
+                    </div>
+                    <div class="ui-figure">
+                      <svg viewBox="0 0 400 300" fill="none" stroke="#dde5fb" stroke-width="1.6" stroke-linejoin="round">
+                        <rect width="400" height="300" fill="#5f86d6" stroke="none"/>
+                        <path d="M40 300V96h320v204" fill="#739ae5"/>
+                        <path d="M40 96 70 60h260l30 36"/>
+                        <rect x="88" y="112" width="224" height="34" fill="#5f86d6"/>
+                        <path d="M90 170h220v130H90z" fill="#8fb0ee"/>
+                        <path d="M90 186h220M90 202h220M90 218h220M90 234h220M90 250h220M90 266h220M90 282h220" stroke-width="1.2"/>
+                        <rect x="162" y="214" width="76" height="30" fill="#fff3b6" stroke="#382200"/>
+                        <path d="M0 300h400"/>
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ui-page" data-when="5-">
+                <div class="ui-doc">
+                  <h5>Lending review · Findings</h5>
+                  <div class="ref">CASE 4471-M · INTERNAL</div>
+                  <p><span class="redact">The review covered the full decision record held for this</span> application. <span class="redact">Interviews were held with two members of staff and the</span> model owner.</p>
+                  <p>1. Income was <span class="find" data-hot="5-" style="--d:.2s">misread by the document reader</span>; <span class="redact">agency pay was treated as irregular despite</span> weekly entries.</p>
+                  <p>2. The applicant was <span class="find" data-hot="5-" style="--d:.7s">linked to two previous tenants</span> <span class="redact">by address matching alone, with no shared</span> name or number.</p>
+                  <p>3. <span class="redact">The district variable added</span> <span class="find" data-hot="5-" style="--d:1.2s">a postcode penalty</span> <span class="redact">consistent with historic repayment data.</span></p>
+                  <p>4. Manual review <span class="find" data-hot="5-" style="--d:1.7s">lasted 3 minutes 12 seconds</span>. <span class="redact">The reviewer followed procedure.</span></p>
+                  <p><span class="find" data-hot="6-" style="--d:.2s">No reviewer was asked to check the chain as a whole.</span></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dz-steps">
+      <div class="dz-step" id="ch-6" data-chapter="6">
+        <div class="dz-card-wrap"><div class="dz-card">
+          <p>Maya writes back twice, attaching a letter from the agency that shows six years of weekly shifts. Both emails get the same automatic reply.</p>
+        </div></div>
+      </div>
+      <div class="dz-step" data-chapter="6">
+        <div class="dz-card-wrap"><div class="dz-card">
+          <p>Four months later, the local paper runs a story about Fenner Street’s empty shops. Maya’s is one of them.</p>
+        </div></div>
+      </div>
+      <div class="dz-step" data-chapter="6">
+        <div class="dz-card-wrap"><div class="dz-card">
+          <p>The paper finds what the system missed. Maya had worked agency shifts every week for six years. Her income was $3,400 a month, not $2,750.</p>
+        </div></div>
+      </div>
+      <div class="dz-step" data-chapter="6" data-gap="short">
+        <div class="dz-card-wrap"><div class="dz-card">
+          <p>The two tenants who defaulted had moved out before she moved in. She had never met them.</p>
+        </div></div>
+      </div>
+      <div class="dz-step" data-chapter="6" data-click="#tab-doc">
+        <div class="dz-card-wrap"><div class="dz-card">
+          <p>After a complaint, the lender reviews the case. It finds a chain of small errors: a misread payslip, two strangers tied to her file, a penalty for her postcode, and a review too short to catch any of them.</p>
+        </div></div>
+      </div>
+      <div class="dz-step" data-chapter="6">
+        <div class="dz-card-wrap"><div class="dz-card">
+          <p>No step was wrong by much. Each one trusted the step before it, and nobody was asked to check the whole chain.</p>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       6–7. ZOOM OUT, THEN CLOSE: the real world, on charcoal.
+       In a real post every claim here links to a primary source.
+       =================================================================== -->
+  <section class="dz-paper is-dark">
+    <div class="dz-prose">
+      <p>Cases like Maya’s rarely make the news, because a refused loan leaves nothing behind: no broken window, no record of the bakery that didn’t open.</p>
+      <p>Every step in her story is ordinary. Document readers misread scans. Matching software ties together people who share an address. Models trained on past lending learn where loans used to go. A reviewer with four minutes tends to agree with the screen.</p>
+      <p>In many places, a person refused by an automated system has a right to be told why, and to ask for a person to look again. In practice the reason is often a short list of factor names, like the two Maya received.</p>
+      <p>Defenders of automated lending say it is faster and more consistent than people, and often it is. But consistency cuts both ways. A model repeats a mistake at exactly the speed it repeats a success.</p>
+      <p class="dz-last">Maya got her loan eleven months later, from a credit union, after a person read her payslips.</p>
+    </div>
+  </section>
+
+  <footer class="dz-credits">
+    <div class="dz-credits-inner">
+      <h4>About this story</h4>
+      <p>Written and designed by Haseeb Arshad.</p>
+      <p>This is a demo of the dossier format. The applicant, the lender, the town and every number in the story are invented.</p>
+      <h4>Where it’s soft</h4>
+      <p>One case can’t show how often this happens. Real lenders differ in which checks they run, in what order, and how early a person looks; many catch errors like these. The story shows how the failures connect, not how common they are.</p>
+      <h4>Sources</h4>
+      <ol>
+        <li>In a real post, each explainer note and each real-world case links to its primary source here.</li>
+      </ol>
+    </div>
+    <div class="dz-foot"><span>© 2026 Haseeb Arshad</span><span><a href="/">All writing</a> · <a href="https://haseebarshad.me">haseebarshad.me</a></span></div>
+  </footer>
+
+</div>
+
+<script src="dossier.js"></script>
+<script>
+  Dossier.init({
+    hero: { scene: "city", seed: 7 },
+    // stages: { console: { onStep(i, el, prev) { /* custom effects per step */ } } },
+  });
+</script>
+</body>
+</html>

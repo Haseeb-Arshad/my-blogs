@@ -33,6 +33,18 @@
         "posts/tweet-model"
       ],
       "port": 8766
+    },
+    {
+      "name": "dossier-demo",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8767",
+        "--directory",
+        ".claude/skills/dossier/assets"
+      ],
+      "port": 8767
     }
   ]
 }

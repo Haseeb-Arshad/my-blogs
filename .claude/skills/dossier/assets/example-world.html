@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a Parcel Crosses a City Overnight</title>
+<meta name="description" content="A fictional parcel, followed from a shelf at 9:40 pm to a doorstep before 7 am: the depot, the sorting hub, the van and the four handovers in between.">
+<meta name="draft" content="true">
+<!-- DEMO, "standard" fanciness: no screen anywhere. One 3D world is the stage; each card
+     moves its camera (data-shot) and lights its places; labels follow the places (data-pin).
+     The palette is generated from one key colour and a time of day (data-key, data-time).
+     The story, the city and every number are invented. Copy this file, then replace every word. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..600;1,8..60,300..500&display=swap">
+<link rel="stylesheet" href="dossier.css">
+<style>
+  html, body { margin: 0; background: #1d2223; }
+</style>
+</head>
+<body>
+<div class="dossier" data-key="#4e8f8a" data-time="night">
+
+  <!-- 0. COLD OPEN over the same city the story will cross -->
+  <section class="dz-hero" aria-label="Introduction">
+    <div class="dz-hero-pin">
+      <header class="dz-top">
+        <a class="brand" href="/">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21"/><path d="M6 17 L12 6 L18 17 Z" fill="currentColor" stroke="none"/></svg>
+          Haseeb Arshad
+        </a>
+        <nav aria-label="Site"><a href="/">Writing</a><a href="https://haseebarshad.me">About</a></nav>
+      </header>
+
+      <canvas class="dz-backdrop" role="img" aria-label="A city at night seen from the air. The camera drifts down towards one block of flats."></canvas>
+
+      <div class="dz-hero-step">
+        <p class="dz-ink is-hook"><span>Ordered at 9 pm</span></p>
+        <p class="dz-ink is-hook is-late"><span>On the doorstep before 7</span></p>
+        <span class="dz-cue is-late">Scroll to follow it</span>
+      </div>
+      <div class="dz-hero-step">
+        <p class="dz-ink"><span>Next-morning delivery looks like nothing happened overnight. In fact the parcel was scanned, sorted and driven across the city while everyone slept.</span></p>
+      </div>
+      <div class="dz-hero-step">
+        <p class="dz-ink"><span>This story follows one parcel through that night.</span></p>
+      </div>
+      <div class="dz-hero-step">
+        <h1 class="dz-title">How a Parcel Crosses a City Overnight</h1>
+        <div class="byline"><span>Haseeb Arshad</span><span>December 3, 2026</span><span>5 min read · 4 chapters</span></div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="dz-chapnav" data-chapters="Depot|Hub|Van|Door"></nav>
+
+  <!-- 1. ORIENTATION -->
+  <section class="dz-paper">
+    <div class="dz-prose">
+      <p>We tend to picture a delivery as one trip from a warehouse to a door. It is really a relay: the parcel is handed from shelf to trailer, from trailer to belt, from belt to van, and from van to doorstep. Every handover has a deadline.</p>
+      <p>This story is invented. The city, the parcel and the times are made up; the steps are the ordinary ones.</p>
+      <p>The night has four stops: the <a class="dz-chap" href="#ch-1"><b>1</b><span>Depot</span></a>, the <a class="dz-chap" href="#ch-2"><b>2</b><span>Hub</span></a>, the <a class="dz-chap" href="#ch-3"><b>3</b><span>Van</span></a> and the <a class="dz-chap" href="#ch-4"><b>4</b><span>Door</span></a>.</p>
+      <p class="dz-pivot">It starts on a shelf at the edge of town.</p>
+    </div>
+  </section>
+
+  <!-- 2. THE JOURNEY: the city itself is the stage. Each step's data-shot names a shot
+       defined in the script below; marks in that shot light the places and legs. -->
+  <section class="dz-stage" id="route" data-frame="bare" data-shot-start="wide">
+    <div class="dz-pin">
+      <div class="dz-device">
+        <div class="dz-screen">
+          <canvas class="dz-world" role="img" aria-label="A map of the city in 3D. The parcel's route is lit from the depot to the hub, then to a block of flats."></canvas>
+          <div class="dz-label" data-pin="depot"><span>Depot</span></div>
+          <div class="dz-label" data-pin="hub"><span data-when="3-">Sorting hub</span></div>
+          <div class="dz-label" data-pin="subject"><span data-when="6-">Flat 4B</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dz-steps">
+      <div class="dz-step" id="ch-1" data-chapter="1" data-layout="left" data-shot="depot">
+        <div class="dz-card-wrap"><div class="dz-card">
+          <p>9:40 pm. A pair of running shoes is picked from a shelf in a depot on the edge of town, boxed, and given a label with a barcode.</p>
+        </div>
+        <aside class="dz-note">
+          <p>Each time the barcode is read, the system records where the parcel is and when. Those reads are all the system knows.</p>
+          <div class="dz-note-more">
+            <h4>A scan is a promise</h4>
+            <h5>What a scan records</h5>
+            <p>The barcode, the time, and which scanner read it. The scanner’s location stands in for the parcel’s: the system never sees the parcel itself.</p>
+            <h5>Between scans</h5>
+            <p>The system can only assume the parcel is where it was last seen. A parcel that misses a scan isn’t lost, but as far as the records go, it might as well be.</p>
+          </div>
+        </aside></div>
+      </div>
+      <div class="dz-step" data-chapter="1" data-layout="left" data-shot="leg1">
+        <div class="dz-card-wrap"><div class="dz-card">
+          <p>11:15 pm. A trailer leaves the depot with about 1,400 parcels. Ours is near the back.</p>
+        </div></div>
+      </div>
+      <div class="dz-step" id="ch-2" data-chapter="2" data-layout="left" data-shot="hub">
+        <div class="dz-card-wrap"><div class="dz-card">
+          <p>The sorting hub runs all night. Belts carry each parcel under a scanner that reads its label and sends it down one of 60 chutes, one for each delivery route.</p>
+        </div>
+        <aside class="dz-note">
+          <p>The scanner reads the postcode, looks up which route covers that address, and tells the belt which chute to tip the parcel into.</p>
+        </aside></div>
+      </div>
+      <div class="dz-step" data-chapter="2" data-layout="left" data-shot="hub-close">
+        <div class="dz-card-wrap"><div class="dz-card">
+          <p>2:10 am. The scanner can’t read our label: a corner of tape has folded over the barcode. The parcel drops into a tray for a person to check.</p>
+        </div></div>
+      </div>
+      <div class="dz-step" data-chapter="2" data-layout="left" data-gap="short">
+        <div class="dz-card-wrap"><div class="dz-card">
+          <p>A night-shift worker types the address in by hand. Eleven minutes lost. It still makes the 4 am van.</p>
+        </div></div>
+      </div>
+      <div class="dz-step" id="ch-3" data-chapter="3" data-layout="left" data-shot="leg2">
+        <div class="dz-card-wrap"><div class="dz-card">
+          <p>4:05 am. The van leaves with 96 stops, already put in order by software to save time and fuel.</p>
+        </div>
+        <aside class="dz-note">
+          <p>Finding the very shortest order through 96 stops is too slow to compute, so planning software settles for a good order it can find in seconds.</p>
+        </aside></div>
+      </div>
+      <div class="dz-step" id="ch-4" data-chapter="4" data-layout="left" data-shot="door">
+        <div class="dz-card-wrap"><div class="dz-card">
+          <p>6:52 am. Stop 31. The driver scans it one last time and leaves it by the door of Flat 4B.</p>
+        </div></div>
+      </div>
+      <div class="dz-step" data-chapter="4" data-layout="left" data-shot="all">
+        <div class="dz-card-wrap"><div class="dz-card">
+          <p>Nine hours, five scans, two vehicles, and one person who had to step in. To the person opening the door, it just arrived.</p>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. ZOOM OUT, then close -->
+  <section class="dz-paper is-dark">
+    <div class="dz-prose">
+      <p>Most nights, nothing in this story goes wrong. When something does, it is usually at a handover: a label that won’t scan, a trailer that leaves early, a van that is already full.</p>
+      <p>The system copes by keeping a person close to each of those points. The tray at the hub, the worker who typed the address in, the driver who chose the doorstep: they are what turns a missed scan into eleven minutes instead of a lost parcel.</p>
+      <p class="dz-last">The shoes were worn for the first time that evening.</p>
+    </div>
+  </section>
+
+  <footer class="dz-credits">
+    <div class="dz-credits-inner">
+      <h4>About this story</h4>
+      <p>Written and designed by Haseeb Arshad.</p>
+      <p>This is a demo of the dossier format with no screen in it. The city, the parcel, the times and the counts are invented.</p>
+      <h4>Where it’s soft</h4>
+      <p>Real networks differ a great deal: some parcels skip the hub, some cities have several, and many vans run during the day. One invented night shows how the handovers connect, not how a real carrier runs.</p>
+      <h4>Sources</h4>
+      <ol>
+        <li>In a real post, each explainer note links to its primary source here.</li>
+      </ol>
+    </div>
+    <div class="dz-foot"><span>© 2026 Haseeb Arshad</span><span><a href="/">All writing</a> · <a href="https://haseebarshad.me">haseebarshad.me</a></span></div>
+  </footer>
+
+</div>
+
+<script src="dossier.js"></script>
+<script>
+  /* The world: the city scene plus this story's own route, drawn along the streets.
+     A custom builder wraps a built-in scene and adds what the story needs. */
+  const P = 84, N = 11, HALF = (N * P) / 2;
+  const street = (k) => -HALF + k * P;      // the k-th street line
+  const mid = (i) => -HALF + i * P + 42;    // middle of block i
+  const front = (j) => -HALF + j * P + 66;  // street-side wall of a place's building in row j
+  const CITY = { seed: 7, blocks: N, target: [8, 7], places: [{ at: [1, 8], tag: "depot" }, { at: [5, 4], tag: "hub" }] };
+
+  function parcelCity(rnd, o, kit) {
+    const S = Dossier.scenes.city(rnd, o, kit);
+    S.tags = S.tags || {};
+    const leg = (tag, pts) => {
+      for (let k = 1; k < pts.length; k++) S.lines.push({ a: [pts[k - 1][0], 0.8, pts[k - 1][1]], b: [pts[k][0], 0.8, pts[k][1]], tag });
+      const xs = pts.map((p) => p[0]), zs = pts.map((p) => p[1]);
+      S.tags[tag] = [(Math.min(...xs) + Math.max(...xs)) / 2, 0, (Math.min(...zs) + Math.max(...zs)) / 2];
+    };
+    leg("leg1", [[mid(1), front(8)], [mid(1), street(9)], [street(5), street(9)], [street(5), street(5)], [mid(5), street(5)], [mid(5), front(4)]]);
+    leg("leg2", [[mid(5), front(4)], [mid(5), street(5)], [street(8), street(5)], [street(8), street(8)], [mid(8), street(8)], [mid(8), front(7)]]);
+    S.tags.all = [(mid(1) + mid(8)) / 2, 0, (front(4) + front(8)) / 2]; // the middle of all three places
+    return S;
+  }
+
+  /* Shots: where the camera goes for each card. focus = a tag; marks = what lights up.
+     shift pushes the focus right of centre so the left-hand cards don't cover it. */
+  const base = { mark: 1, smoke: 0.3, drop: -0.06, shift: 0.17, fov: 34 };
+  const SHOTS = {
+    wide: { ...base, focus: "all", drop: -0.13, shift: 0.22, yaw: -28, pitch: 60, dist: 1700, marks: [] },
+    depot: { ...base, focus: "depot", yaw: -40, pitch: 42, dist: 560, marks: ["depot"] },
+    leg1: { ...base, focus: "leg1", drop: -0.13, shift: 0.22, yaw: -18, pitch: 56, dist: 1150, marks: ["depot", "leg1", "hub"] },
+    hub: { ...base, focus: "hub", yaw: -6, pitch: 40, dist: 540, marks: ["hub"] },
+    "hub-close": { ...base, focus: "hub", yaw: 12, pitch: 30, dist: 340, marks: ["hub"] },
+    leg2: { ...base, focus: "leg2", drop: -0.13, shift: 0.22, yaw: 14, pitch: 56, dist: 1150, marks: ["hub", "leg2", "subject"] },
+    door: { ...base, focus: "subject", yaw: 26, pitch: 32, dist: 420, marks: ["subject"] },
+    all: { ...base, focus: "all", drop: -0.13, shift: 0.22, yaw: -24, pitch: 62, dist: 1750, marks: ["depot", "leg1", "hub", "leg2", "subject"] },
+  };
+
+  Dossier.init({
+    hero: { scene: parcelCity, ...CITY },
+    stages: { route: { world: { scene: parcelCity, ...CITY }, shots: SHOTS } },
+  });
+</script>
+</body>
+</html>

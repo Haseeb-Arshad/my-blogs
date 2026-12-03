@@ -1,6 +1,6 @@
 # blogs.haseebarshad.me
 
-This repo is Haseeb Arshad's blog. Every post is an interactive, figure-driven essay written with the **folio** skill, which lives in this repo at `.claude/skills/folio/`. The site is a small TanStack Start app that lists the posts and serves each one exactly as built.
+This repo is Haseeb Arshad's blog. Most posts are interactive, figure-driven essays written with the **folio** skill, which lives in this repo at `.claude/skills/folio/`. Story pieces use the **dossier** skill at `.claude/skills/dossier/` (see below). The site is a small TanStack Start app that lists the posts and serves each one exactly as built.
 
 ## Writing a post: always use the folio skill
 
@@ -12,6 +12,16 @@ When asked to write, draft, restyle or extend a post (or to "turn X into a blog"
 4. `.claude/skills/folio/references/figures.md`: choosing the hero, chart anatomy, animation, accessibility.
 
 `posts/tweet-model/` is the reference post. When unsure how something should look or be coded, copy it.
+
+## Story pieces: the dossier skill
+
+Some pieces are stories rather than essays: they follow one case (a person, a parcel, a request) through a system step by step. For these, use the **dossier** skill at `.claude/skills/dossier/` instead of folio. Use it too whenever the author asks for scrollytelling, a cinematic piece, a 3D background that moves on scroll, something "like the kill-chain site", or says "use dossier". Folio stays the default for everything else.
+
+1. `.claude/skills/dossier/SKILL.md`: the workflow, house rules, non-negotiables and known pitfalls.
+2. `.claude/skills/dossier/references/story.md`: the plot shapes, the beat rules and the outline worksheet. Read it before writing.
+3. Two complete fictional demos in `.claude/skills/dossier/assets/`: `template.html` (a story told on screens) and `example-world.html` (a story told in a 3D world). Copy the nearer one, then replace every word. Preview them with the launch config `dossier-demo`.
+
+The house rules below apply to dossier pieces too. Dossier's look was learned from another organisation's story, so never use their name, logo, copy, data or subject matter. Work on dossier never changes the folio skill's files.
 
 ## What the author has already decided
 
@@ -39,6 +49,7 @@ When asked to write, draft, restyle or extend a post (or to "turn X into a blog"
 
 ```
 python .claude/skills/folio/scripts/build.py posts/<slug>/index.html   # -> posts/<slug>/index.dist.html
+python .claude/skills/dossier/scripts/build.py posts/<slug>/index.html # same, for a dossier story (also warns about leftovers)
 npm run dev      # sync + dev server on http://localhost:3000 (launch config "blogs-site")
 npm run build    # sync + prerender everything to dist/client
 ```

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dossier · scenes and palettes</title>
+<meta name="draft" content="true">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="dossier.css">
+<style>
+  /* A working tool, not a post: every scene in a few generated palettes, so a story's
+     world and colours can be chosen by looking. Add a palette to PALETTES or a scene to
+     SCENES below, or type a key colour into the box. */
+  html, body { margin: 0; background: #1b1c20; color: #e8e8ee; font: 400 14px/1.4 "Geist", system-ui, sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; padding: 14px 22px; background: rgba(27, 28, 32, .94); border-bottom: 1px solid #2c2d35; }
+  header h1 { margin: 0; font-size: 16px; font-weight: 600; }
+  header label { display: inline-flex; align-items: center; gap: 8px; font: 500 11px/1 "IBM Plex Mono", monospace; letter-spacing: .01em; text-transform: uppercase; color: #a9a9bd; }
+  header input[type="text"] { width: 86px; padding: 5px 7px; border: 1px solid #3a3b46; border-radius: 6px; background: #121317; color: #fff; font: 13px "IBM Plex Mono", monospace; }
+  header select { padding: 4px 6px; border: 1px solid #3a3b46; border-radius: 6px; background: #121317; color: #fff; }
+  main { padding: 8px 22px 60px; }
+  h2 { margin: 30px 0 4px; font-size: 18px; font-weight: 500; }
+  h2 + p { margin: 0 0 12px; color: #a9a9bd; max-width: 70ch; }
+  .row { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+  .tile { border-radius: 10px; overflow: hidden; background: var(--char); box-shadow: 0 0 0 1px rgba(255, 255, 255, .06); }
+  .tile canvas { display: block; width: 100%; aspect-ratio: 16 / 10; }
+  .tile .meta { display: flex; justify-content: space-between; gap: 8px; padding: 8px 10px 4px; font: 500 11px/1.2 "IBM Plex Mono", monospace; letter-spacing: 0; color: #c9c9d8; }
+  .tile .strip { display: grid; grid-template-columns: 2fr 1fr; height: 22px; }
+  .tile .strip i:first-child { background: linear-gradient(90deg, var(--paper), var(--paper-low)); }
+  .tile .strip i:last-child { background: linear-gradient(90deg, var(--char-glow), var(--char-low)); }
+  .tile .chips { display: flex; height: 10px; }
+  .tile .chips i { flex: 1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Scenes × palettes</h1>
+  <label>Camera <input id="p" type="range" min="0" max="1" step="0.01" value="0.62"></label>
+  <label>Try a key <input id="key" type="text" value="#4e8f8a" spellcheck="false"></label>
+  <label>Time <select id="time"><option>day</option><option>dawn</option><option selected>dusk</option><option>overcast</option><option>night</option></select></label>
+</header>
+<main id="main"></main>
+
+<script src="dossier.js"></script>
+<script>
+  const PALETTES = [
+    { key: "#739ae5", time: "day" },       // signal blue
+    { key: "#e3976c", time: "dusk" },      // rust at dusk
+    { key: "#8db087", time: "dawn" },      // sage at dawn
+    { key: "#c9a24a", time: "overcast" },  // ochre, overcast
+    { key: "#4e8f8a", time: "night" },     // teal at night
+    { key: "#b07cc6", time: "day" },       // violet
+  ];
+  const SCENES = [
+    { scene: "city", seed: 7, title: "city", note: "A place: a home, a shop, a street, a decision about an address." },
+    { scene: "network", seed: 4, title: "network", note: "People and links: accounts, rumours, recommendations, fraud rings." },
+    { scene: "terrain", seed: 5, title: "terrain", note: "A route across land: journeys, deliveries, supply chains, borders." },
+    { scene: "stacks", kind: "racks", seed: 3, title: "stacks · racks", note: "Machines in rows: data centres, server farms, compute." },
+    { scene: "stacks", kind: "containers", seed: 6, title: "stacks · containers", note: "Things in bulk: ports, warehouses, logistics." },
+    { scene: "stacks", kind: "files", seed: 2, title: "stacks · files", note: "Paper: archives, records, forms, a backlog." },
+    { scene: "globe", seed: 8, title: "globe", note: "The world: cables, flights, money or messages crossing borders." },
+  ];
+  const main = document.getElementById("main"), all = [];
+  const chipsOf = ["--scene-sky", "--scene-glow", "--scene-haze", "--scene-lit", "--scene-shade", "--scene-dark", "--scene-ground", "--scene-ink", "--scene-mark"];
+  function tile(parent, sc, pal, label) {
+    const t = document.createElement("div");
+    t.className = "dossier tile";
+    Dossier.applyPalette(t, pal);
+    t.innerHTML = `<canvas role="img" aria-label="${sc.title}"></canvas><div class="meta"><span>${label}</span><span>${pal.time}</span></div><div class="strip"><i></i><i></i></div><div class="chips">${chipsOf.map((c) => `<i style="background:var(${c})"></i>`).join("")}</div>`;
+    parent.appendChild(t);
+    const bd = Dossier.backdrop(t.querySelector("canvas"), { ...sc, still: true });
+    bd.setProgress(+document.getElementById("p").value);
+    all.push({ bd, t, sc });
+    return t;
+  }
+  for (const sc of SCENES) {
+    main.insertAdjacentHTML("beforeend", `<h2>${sc.title}</h2><p>${sc.note}</p>`);
+    const row = document.createElement("div"); row.className = "row"; row.dataset.scene = sc.title; main.appendChild(row);
+    PALETTES.forEach((pal) => tile(row, sc, pal, pal.key));
+    tile(row, sc, { key: document.getElementById("key").value, time: document.getElementById("time").value }, "your key").classList.add("is-custom");
+  }
+  document.getElementById("p").addEventListener("input", (e) => all.forEach((x) => x.bd.setProgress(+e.target.value)));
+  const retint = () => {
+    const pal = { key: document.getElementById("key").value, time: document.getElementById("time").value };
+    if (!/^#[0-9a-f]{6}$/i.test(pal.key)) return;
+    all.filter((x) => x.t.classList.contains("is-custom")).forEach((x) => { Dossier.applyPalette(x.t, pal); x.t.querySelector(".meta span:first-child").textContent = pal.key; x.t.querySelector(".meta span:last-child").textContent = pal.time; x.bd.refresh(); });
+  };
+  document.getElementById("key").addEventListener("input", retint);
+  document.getElementById("time").addEventListener("change", retint);
+</script>
+</body>
+</html>
