@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="draft" content="true">
+<title>How far a free fine-tune gets you</title>
+<meta name="description" content="I trained two LoRA adapters for Inkling 2 Mini on free notebook GPUs, scored them with the published human-vs-AI detector, and served them as a private assistant. What each step cost, what the judge said, and where the numbers are thin.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&display=swap">
+<link rel="stylesheet" href="folio.css">
+<style>
+  body { margin: 0; }
+  .folio .row-name { font: 500 13.5px var(--sans); fill: var(--ink); paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }
+  .folio .row-sub { font: 400 11.5px var(--sans); fill: var(--ink-3); }
+  .folio .group-label { font: 600 11px var(--sans); letter-spacing: .06em; text-transform: uppercase; fill: var(--ink-3); }
+  .folio .bar-grow { transform-box: fill-box; transform-origin: 0 50%; transform: scaleX(0); animation: grow 1.1s cubic-bezier(.65,0,.35,1) forwards; }
+  @keyframes grow { to { transform: scaleX(1); } }
+  @media (prefers-reduced-motion: reduce) { .folio .bar-grow { animation: none; transform: none; } }
+  .folio .drafts { margin: 0 0 26px; padding: 18px 20px; background: var(--panel); border-radius: 12px; font-family: var(--sans); font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+  .folio .drafts dt { font-weight: 600; color: var(--ink); font-size: 13px; margin-top: 14px; }
+  .folio .drafts dt:first-child { margin-top: 0; }
+  .folio .drafts dt .flag { font-weight: 400; color: var(--ink-3); }
+  .folio .drafts dd { margin: 3px 0 0; white-space: pre-line; }
+  .folio .drafts dd.spark { font-family: var(--mono); font-size: 13.5px; }
+</style>
+</head>
+<body>
+<div class="folio">
+
+  <header class="topbar">
+    <a class="brand" href="/">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21"/><path d="M6 17 L12 6 L18 17 Z" fill="currentColor" stroke="none"/></svg>
+      Haseeb Arshad
+    </a>
+    <nav aria-label="Site"><a href="/">Writing</a><a href="https://haseebarshad.me">About</a></nav>
+  </header>
+
+  <article>
+    <div class="header">
+      <h1 class="title">How far a free fine-tune gets you</h1>
+      <p class="dek">I trained two small add-ons for an open model on free notebook GPUs, one on 619 tweets and one on eight books, then served them as a private assistant. Here is what each step cost, what the published AI detector made of the writing, and where my numbers are thin.</p>
+      <div class="byline"><span>Haseeb Arshad</span><span>December 8, 2026</span><span>23 min read · 6 figures</span></div>
+    </div>
+
+    <!-- ===== Hero: the sieve ===== -->
+    <figure class="figure flush-top">
+      <div class="hero-bar">
+        <p class="key">
+          <span><span class="key-dot" style="background:#26282e"></span>One draft</span>
+          <span><span class="key-dot" style="background:#b4b6bc"></span>Stopped by a gate</span>
+          <span><span class="key-dot" style="background:var(--accent)"></span>Picked for its spark</span>
+        </p>
+        <button type="button" class="toggle" id="hero-replay"><span class="toggle-dot"></span><span>Drop the drafts again</span></button>
+      </div>
+      <div class="hero"><canvas id="hero" role="img" aria-label="120 drafts fall through four gates: 108 pass the voice gate, 105 keep the spark's key words, 10 reach a detector score of 0.55, and 6 sparks end with a picked draft."></canvas></div>
+      <figcaption class="caption">The 120 drafts my two adapters wrote for the ten arena sparks, one dot per draft. They fall through the gates the published project used; only 10 clear the detector, and 6 of the 10 sparks end with a pick. Drag to turn it.</figcaption>
+    </figure>
+
+    <div class="prose">
+      <p class="lede">Last week I wrote about <a href="/blog/tweet-model">how a small AI learned to sound human</a>: Jacob Posel’s tweet writer, built on an open model with 619 real tweets and judged by a detector trained to tell people from models. The recipe was public, so the obvious next question was how much of it I could build myself without paying for training. This post is the record of that attempt: two adapters trained on free notebook GPUs, scored by the same detector, and turned into a private desktop assistant.<sup class="ref">1</sup>
+        <span class="sidenote" role="note"><span class="n">1</span>Code and summaries: <a href="https://github.com/Haseeb-Arshad/human-model">github.com/Haseeb-Arshad/human-model</a>. The training data, weights, raw evaluation outputs and conversations are kept privately. Every number in this post comes from the notebook logs, result files and reports in that project, written between December 3 and 6, 2026.</span>
+      </p>
+      <p>The short version is that free training bought a voice, not a score. The adapters write clean, short text and serve answers for cents. The detector rates their single drafts barely above Opus 5.5 and far below the published model, and the gap lines up with the parts of the recipe I skipped.</p>
+      <p>The base is the same model the original project used, <strong>Inkling 2 Mini</strong>: 26.4B parameters in total, about 3.4B doing work on any one token. I didn’t change its weights. I trained two <strong>LoRA adapters</strong>, small sets of extra weights trained on top of a frozen model, and swap them in at answer time. Four names carry the rest of the post:</p>
+      <ul>
+        <li><span class="v">T</span>, <strong>the tweet adapter</strong>: trained on the published 619 pairs of spark and real tweet. A spark is the short note a tweet is written from.</li>
+        <li><span class="v">B</span>, <strong>the book adapter</strong>: trained on plain text from eight books, to see what long-form prose does to the same model.</li>
+        <li><span class="v">h</span>, <strong>the detector score</strong>: the published judge’s score from 0 (surely a model) to 1 (surely a person).</li>
+        <li><span class="v">g</span>, <strong>the gates</strong>: pass-or-fail rules from the original project. No banned phrasing, keep the spark’s key words, and make sense.</li>
+      </ul>
+      <p class="display"><span class="v">t</span>* = argmax<sub style="font-size:.55em">&thinsp;<span class="v">t</span> ∈ {<span class="v">t</span>₁ … <span class="v">t</span><sub>N</sub>},&nbsp;<span class="v">g</span>(<span class="v">t</span>) = 1</sub>&nbsp; <span class="v">h</span>(<span class="v">t</span>)
+        <span class="sub">The published recipe in one line: write N drafts, drop the ones that break a rule, keep the one the detector rates most human.</span></p>
+      <p>The original project ran that line thousands of times and trained on the winners. I trained the writer once, cheaply, and then measured what one draft and six drafts look like. The picture at the top of this page is the six-draft version, run over the ten sparks the original project used for its headline comparison.</p>
+
+      <h2><span class="section-no">1</span>What I built</h2>
+      <p>Figure 1 is the whole project. The left column is data, the middle is where the work ran, and the right is what came out. Only the orange path is something I use day to day; the rest exists to make and check it.</p>
+    </div>
+
+    <!-- ===== Figure 1: flow ===== -->
+    <figure class="figure">
+      <div class="panel"><div id="fig1"></div></div>
+      <figcaption class="caption"><b>Figure 1.</b>The project from data to desktop. Training ran in a free Kaggle notebook; scoring ran in notebooks and on my PC; answers come from a private GPU worker that starts on request. The orange path is the assistant.</figcaption>
+    </figure>
+
+    <div class="prose">
+      <p>Inkling 2 Mini is too big for one free GPU. In 4-bit precision its weights take about 14.4 GB, and Kaggle’s free tier offers two NVIDIA T4 cards with 16 GB each, so the notebook splits the model across both: 7.26 GB on the first card, 6.86 GB on the second. The training library is Unsloth, which loads the model in 4-bit and adds the LoRA layers.</p>
+      <p>The adapters are rank 8, which sounds tiny, but this model has 128 experts in every layer and the adapter covers all of them. That makes 202,555,392 trainable parameters, 0.76% of the 26.6B the notebook counts, and an 810 MB file per adapter. It is small next to the model and large next to the tweets it learned from.</p>
+      <p>Serving took two tries. A Hugging Face ZeroGPU Space ran the book adapter once and then hit the free daily GPU quota before the tweet adapter could answer. Modal, which bills by the second and scales to zero, became the home for both, and Section 6 covers what that costs.</p>
+
+      <h2><span class="section-no">2</span>Two short training runs</h2>
+      <p>The tweet adapter trained for 30 steps. Each step averaged the loss over four examples, one at a time, with a learning rate of 2 × 10⁻⁴ and an 8-bit version of the AdamW optimizer. It trained only on the tweet, not on the instruction and spark in front of it. The run took 529.6 seconds, just under nine minutes. Figure 2 is its loss, step by step.<sup class="ref">2</sup>
+        <span class="sidenote" role="note"><span class="n">2</span>From the saved Kaggle notebook: maximum length 1,024 tokens, 5 warm-up steps, linear decay, weight decay 0.001, seed 3407, LoRA alpha 8 and no dropout. Unsloth warned that rank 8 with alpha 8 gives a small update scale and suggested a larger alpha or learning rate.</span>
+      </p>
+    </div>
+
+    <!-- ===== Figure 2: loss curve ===== -->
+    <figure class="figure">
+      <div class="panel">
+        <div id="fig2"></div>
+        <p class="fig-note" id="f2-note" aria-live="polite"></p>
+      </div>
+      <figcaption class="caption"><b>Figure 2.</b>Training loss for each of the tweet adapter’s 30 steps; lower means the model found the real tweets less surprising. The shaded band is the share of the 619 tweets the run had seen by then. It ends at 19%: the run stopped before one full pass.</figcaption>
+    </figure>
+
+    <div class="prose">
+      <p>Loss falls from 3.44 on the first step to about 1.8 by the end, and it is noisy, because each step sees only four tweets. The number that matters more is under the curve. Thirty steps of four examples is 120 tweets, 19% of the training set, each seen once. The published model’s first stage trained on all 619 tweets three times over, about 15 times as many examples, and its adapter was rank 32.</p>
+      <p>The notebook had no held-out set configured, so Figure 2 is training loss only. It says the adapter learned something about the tweets it saw, not how well it writes new ones. Section 3 measures that.</p>
+      <h3>The book adapter</h3>
+      <p>The book data started as eight PDFs, 2,108 pages: novels, a travel book, a volume of letters and a long magazine interview. One was a scan with no text layer, so I ran it through OCR first (mean confidence 0.886). Pages with fewer than 100 characters were dropped, leaving 1,984. The first 90% of each book went to training and the last 10% was held out: 1,788 pages and 196 pages.<sup class="ref">3</sup>
+        <span class="sidenote" role="note"><span class="n">3</span>Counts from the private data manifest, which also keeps each file’s SHA-256 hash. PDF text extraction and OCR are both imperfect: the first training lines of the scanned book are a run-together list of the author’s other titles.</span>
+      </p>
+      <p>The first attempt, on a single book, crashed: the model’s text processor mistook a page of text for an image path. The run that produced the deployed adapter sampled evenly across the eight books, 80 training chunks with the shortest book repeated, and 32 held-out chunks. That is a small fraction of the 1,788 pages, not a pass through them. Its exact step count and settings weren’t saved, so the honest record is narrower: on December 6 the weight file in that run’s archive matched the deployed weight, byte for byte.</p>
+      <h3>Two smaller models, for contrast</h3>
+      <p>Before Inkling, I trained two smaller adapters the same way. A Qwen 2.5 model with 3B parameters trained on the same 619 tweets for two full passes; its loss on the 71 held-out tweets fell from 4.76 to 2.38. A Qwen 3 model with 4B parameters trained on one of the eight books for 60 steps; its held-out loss fell from 2.83 to 2.47. They appear as reference rows below. They differ from the Inkling adapters in base model as well as data, so the comparison says what each pairing did, not which ingredient caused it.</p>
+
+      <h2><span class="section-no">3</span>One draft, the same judge</h2>
+      <p>The judge is the original project’s detector: three small text classifiers fine-tuned to tell real tweets from model ones, averaged with weights 0.40, 0.35 and 0.25. Before trusting my copy of it, I rescored the original project’s ten published arena entries. It reproduced both of their averages exactly, 0.6800 for the published model’s picks and 0.1394 for Opus 5.5, with no difference on any row.</p>
+      <p>Then each model wrote one tweet for each of the 71 held-out sparks, the same sparks the published model was tested on, and the detector scored every draft. Figure 3 shows the averages next to the published model’s own numbers. Switch the measure to see how many drafts count as human, and how many pass the voice gate.</p>
+    </div>
+
+    <!-- ===== Figure 3: dot rows ===== -->
+    <figure class="figure">
+      <div class="panel">
+        <div class="controls">
+          <div>
+            <span class="control-label">Measure</span>
+            <div class="seg" id="f3-m" role="group" aria-label="Measure">
+              <button type="button" data-value="mean" aria-pressed="true">Average detector score</button>
+              <button type="button" data-value="pass" aria-pressed="false">Scored at least 0.5</button>
+              <button type="button" data-value="voice" aria-pressed="false">Passed the voice gate</button>
+            </div>
+          </div>
+        </div>
+        <div id="fig3"></div>
+        <p class="legend"><span class="k-ours"></span> my Inkling adapters<span class="k-circle"></span> my smaller Qwen adapters<span class="k-square"></span> people, Opus 5.5 and the published model</p>
+        <p class="fig-note" id="f3-note" aria-live="polite"></p>
+      </div>
+      <figcaption class="caption"><b>Figure 3.</b>One draft per held-out spark, scored by the published detector and voice gate; right is more human by the detector’s lights. The dashed line is the real tweets’ value. My adapters land with Opus 5.5 at the left; the published model sits two-thirds of the way to the real tweets.</figcaption>
+    </figure>
+
+    <div class="prose">
+      <p>The tweet adapter averages 0.225 and the book adapter 0.177, against Opus 5.5’s 0.123 and the real tweets’ 0.595. Six of the tweet adapter’s 69 complete drafts scored at least 0.5; none of the book adapter’s 71 did. The published model, on one draft each, averaged 0.405, and its first stage alone, trained on all 619 tweets three times, had reached 0.360. My nine-minute run covers a little under half the distance from Opus to that first stage.<sup class="ref">4</sup>
+        <span class="sidenote" role="note"><span class="n">4</span>The published figures (0.405 and 0.360) are the project’s own, from the files read for <a href="/blog/tweet-model">the earlier post</a>; I didn’t regenerate them. Two of the tweet adapter’s drafts didn’t finish within 240 tokens and are left out. This run of the detector gives the 71 real tweets 0.595; the earlier post quoted 0.607 from the project’s summary file. Opus numbers are the project’s saved drafts (52 and 62 available), written with a different prompt setup from mine.</span>
+      </p>
+      <p>The smaller Qwen tweet adapter scored highest of mine, 0.385, close to the published model. It also invented the most. Its drafts kept the spark’s key words 79% of the time, against 83% to 97% for the others, and 14 of 71 were flagged for numbers the spark didn’t contain. A detector score rewards sounding like a person; it doesn’t check that the person is telling the truth. One spark from the arena shows all of this at once:</p>
+      <dl class="drafts">
+        <dt>Spark</dt>
+        <dd class="spark">companies buy 50 AI chat seats, only 3 people build real workflows because everything stays trapped in browser tabs. shared agent harness + skills fixes it for marketing/ops/finance</dd>
+        <dt>Book adapter <span class="flag">· fails the voice gate on an em dash</span></dt>
+        <dd>Most companies buy 50 AI chat seats but only 3 people actually build workflows—everything stays trapped in browser tabs. A shared agent harness + skills fixes it for marketing, ops, and finance.</dd>
+        <dt>Tweet adapter <span class="flag">· passes</span></dt>
+        <dd>Companies buy 50 AI chat seats.
+
+3 people build real workflows.
+
+The rest stay trapped in browser tabs.
+
+Shared agent harness + skills fixes it for marketing, ops, finance.</dd>
+        <dt>Qwen tweet adapter <span class="flag">· invents a product the author built</span></dt>
+        <dd>Companies buy 50 AI chat seats, but only 3 people actually build anything useful.
+
+The rest just keep building their own browser tabs.
+
+I built a tool called "shared agent harness" that lets you share agents across your team. It's also got a bunch of pre-built skills for marketing, ops, finance, etc.</dd>
+      </dl>
+      <p>The book adapter has a habit that costs it here: it writes em dashes, which the voice gate bans as a model tell. Twelve of its 69 drafts in the comparison set were flagged for one. Its drafts are also the shortest, 137 characters on average against 187 for the tweet adapter, and the closest to the real tweets by two word-overlap measures (Table 2). That lead is small: a bootstrap over the 69 shared sparks puts the book-minus-tweet difference in overlap between −0.002 and 0.052, which includes zero.</p>
+
+      <h2><span class="section-no">4</span>Draft six, keep one</h2>
+      <p>The published headline didn’t come from one draft. For each of ten arena sparks, the published model wrote 6 to 10 drafts, the gates threw out the bad ones, and the detector picked the most human survivor. Its picks averaged 0.680. On one draft each, my adapters scored 0.370 (book) and 0.158 (tweet) on those ten sparks, and a fresh Opus 5.5 draft scored 0.190.</p>
+      <p>So I ran the selection step too. Each adapter wrote six drafts per arena spark at temperature 0.76, the published setting, for 120 drafts in all. A draft was eligible if it passed the voice gate, kept the spark’s key words and scored at least 0.55. For each spark, up to three of the highest-scoring eligible drafts went to a logic check, a base-model judge asked whether the draft makes sense and says what the spark said. Figure 4 counts what survived.</p>
+    </div>
+
+    <!-- ===== Figure 4: funnel ===== -->
+    <figure class="figure">
+      <div class="panel">
+        <div class="controls">
+          <div>
+            <span class="control-label">Adapter</span>
+            <div class="seg" id="f4-m" role="group" aria-label="Adapter">
+              <button type="button" data-value="tweet" aria-pressed="true">Tweet adapter</button>
+              <button type="button" data-value="book" aria-pressed="false">Book adapter</button>
+            </div>
+          </div>
+        </div>
+        <div id="fig4"></div>
+        <p class="fig-note" id="f4-note" aria-live="polite"></p>
+      </div>
+      <figcaption class="caption"><b>Figure 4.</b>Six drafts for each of ten arena sparks, one bar per filter, drawn to scale. The last row counts sparks, not drafts: one square per spark, filled where a draft was picked. Almost every draft passes the rules; almost every draft dies at the detector.</figcaption>
+    </figure>
+
+    <div class="prose">
+      <p>The rules are not the problem. 108 of the 120 drafts passed the voice gate and 105 also kept the spark’s words. The detector is: 10 of those 105 reached 0.55, one in ten. In the published project’s own mining run, about one in four drafts that passed the rules reached the same bar. The tweet adapter found a pick for 4 of the 10 sparks, averaging 0.670; the book adapter for 2, averaging 0.580. Every draft that went to the logic check passed it.<sup class="ref">5</sup>
+        <span class="sidenote" role="note"><span class="n">5</span>An earlier six-draft run, on December 4, recorded 4 sparks for the book adapter (mean 0.593) and 3 for the tweet adapter (mean 0.769); its drafts were lost before I could check them. The run shown here was redone from fresh seeds on December 5 and kept every draft. That the counts swapped between runs is itself the result: ten sparks are too few to rank these two. The original project also weighed a private “hit predictor” I don’t have, and its logic judge ran on a hosted model; mine ran locally in 4-bit.</span>
+      </p>
+      <p>Those picks score close to the published model’s, and they would look like a win if I put them next to one Opus draft. That is the trap the earlier post described: the same detector chose them and then graded them. What the six-draft run does show is cost. The published model reached 0.680 with a pick on all ten sparks; my adapters, on the same selection step, came up empty on most of them. A cheap writer pushes the work onto the filter, and the filter needs many more drafts to find a keeper.</p>
+
+      <h2><span class="section-no">5</span>Following instructions</h2>
+      <p>A tweet writer is one job. I wanted the adapters for ordinary writing too, so I checked whether the training had damaged the model’s ability to follow plain instructions. I sampled 20 prompts from IFEval, Google’s public instruction-following benchmark, across four kinds of rule that a program can check: no commas, avoid certain words, write all in lowercase, answer in JSON. Both adapters used the same prompts, greedy decoding and a 384-token limit. Figure 5 marks every result.<sup class="ref">6</sup>
+        <span class="sidenote" role="note"><span class="n">6</span>Five prompts per category, drawn with a fixed seed from the public IFEval file and scored by Google’s own strict checker. An answer that didn’t finish within 384 tokens counts as a failure even if the checker would pass its partial text. This is a sample, not a benchmark score.</span>
+      </p>
+    </div>
+
+    <!-- ===== Figure 5: IFEval grid ===== -->
+    <figure class="figure">
+      <div class="panel">
+        <div id="fig5"></div>
+        <p class="legend"><span class="k-ours"></span> passed the checker<span class="k-target"></span> failed<span class="k-square"></span> didn’t finish in 384 tokens</p>
+        <p class="fig-note" id="f5-note" aria-live="polite"></p>
+      </div>
+      <figcaption class="caption"><b>Figure 5.</b>Twenty IFEval prompts, five per rule, one mark per answer for each adapter. Both pass 15 of 20. Both fail most of the word-avoidance prompts, and the misses elsewhere are answers that ran out of room.</figcaption>
+    </figure>
+
+    <div class="prose">
+      <p>Both adapters pass 15 of 20, and their misses fall in the same places. Avoiding a list of words is hardest: the book adapter managed 1 of 5 and the tweet adapter 2. The other three misses are all answers that didn’t finish. Given 768 tokens instead of 384, the book adapter’s unfinished JSON completed and passed; the tweet adapter’s two still didn’t finish.</p>
+      <p>A pass is narrower than it sounds. One no-comma prompt asks for the total cost of 2 books at 24 dollars and 3 at 36, in another language. The book adapter answered in Spanish with the right total, 156. The tweet adapter answered in Arabic, three times over, with 180. Both answers contain no commas, so both pass.</p>
+
+      <h2><span class="section-no">6</span>A private assistant for cents</h2>
+      <p>The assistant is two pieces. A Windows desktop app keeps conversations on my machine, and a private Modal worker holds the model. The worker asks for one NVIDIA L40S GPU, four CPU cores and 32 GiB of memory, runs at most one copy, keeps no copy running when idle, and stays warm for 60 seconds after an answer. Nothing is exposed as a public web address; calling it needs my Modal credentials.</p>
+      <p>Both adapters live in a private storage volume, each split into 258 pieces. When a request asks for the other adapter, the worker reassembles its file, loads it into the LoRA layers and checks that every one of its tensors matches what was loaded before answering. The base model sits in a second private volume, so a cold start doesn’t download it again.</p>
+      <p>The model reads at most 4,096 tokens, so the app has to choose what to send. Long conversations lose their oldest turns first, and the worker puts up to two earlier messages that share words with the new question next to it. PDFs never leave the machine whole: the app extracts the text locally, cuts it into passages of about 900 characters, and sends at most four, ranked by how many of the question’s rarer words they contain. A question that names a page gets that page; a request for a summary gets passages spread evenly through the document, which is a sample, not a reading of the whole thing.</p>
+      <p>Figure 6 is where the time goes on six test requests, the latest version of the app with each adapter.</p>
+    </div>
+
+    <!-- ===== Figure 6: seconds ===== -->
+    <figure class="figure">
+      <div class="panel">
+        <div class="controls">
+          <div>
+            <span class="control-label">Adapter</span>
+            <div class="seg" id="f6-m" role="group" aria-label="Adapter">
+              <button type="button" data-value="book" aria-pressed="true">Book adapter</button>
+              <button type="button" data-value="tweet" aria-pressed="false">Tweet adapter</button>
+            </div>
+          </div>
+        </div>
+        <div id="fig6"></div>
+        <p class="legend"><span class="k-ours"></span> writing the answer<span class="k-square"></span> everything else: start-up, network, loading</p>
+        <p class="fig-note" id="f6-note" aria-live="polite"></p>
+      </div>
+      <figcaption class="caption"><b>Figure 6.</b>Wall-clock seconds for six requests, split into time spent generating and everything else, from one run each. Long bars are long answers: the model writes about 2.5 tokens a second. The book adapter’s first request also paid for the worker starting up.</figcaption>
+    </figure>
+
+    <div class="prose">
+      <p>Almost all the time is generation, and generation is slow: between 2.5 and 2.8 tokens a second on these runs, so a 566-token story takes three and a half minutes. The other cost is the first request after the worker has shut down. In the run behind Figure 6 the worker took 42 seconds to start. An earlier version, filling its model cache for the first time, took 102. The two runs differed in more than the cache, so I can’t credit the cache with the difference.</p>
+      <p>At Modal’s published rates on December 6, the GPU, CPU and memory this worker asks for cost about 0.068 cents a second, or $2.44 an hour.<sup class="ref">7</sup> In an earlier round of tests, six timed requests came to about 49 cents of compute, 8 cents each on average, from under a cent for a short warm reply to 19 cents for a long cold one. Ten requests a day at 2 to 10 cents each would be $6 to $30 a month. Across all of this work, Modal’s billing summary showed $6.52 of metered usage and $0.00 billed: the free monthly credit covered it.
+        <span class="sidenote" role="note"><span class="n">7</span>The per-second rate is the sum of Modal’s listed L40S, CPU and memory prices, $0.00067644 a second. Per-request figures multiply my measured wall time by that rate, so they are estimates, not invoice lines. The 60-second warm window costs about 4 cents a minute while it lasts, and storage can be charged outside the workspace spending limit.</span>
+      </p>
+
+      <h2><span class="section-no">7</span>Everyday checks</h2>
+      <p>To test ordinary use, I gave 15 everyday prompts to each adapter and to the untouched base model: from a reply to a bad day and an interview plan to a polite email, a story, a sum, a translation, a little code and questions about two documents. All three passed all five of the prompts that had a checkable rule. On this set, neither adapter visibly helped or hurt.</p>
+      <p>The later versions of the app were tested on memory and documents. Both adapters recalled a dog’s name, a colour and a city from a short conversation, found a delivery code and deadline on page 11 of an unseen 12-page PDF, and answered a page-5 question from a 158-page novel, citing the page. That novel was part of the book training data, so it isn’t a fair test of reading. Long-history recall failed at first: neither adapter could find a project code buried under filler. Adding the keyword reminder fixed it on a single retest, after 14 older messages had been dropped to fit.</p>
+      <p>The writing itself had flaws a checker misses. Asked for an email that moves a meeting without inventing a reason, the book adapter wrote “I don’t want to invent a reason” into the email. The tweet adapter’s story about two strangers at a station repeated the same two lines of dialogue. Its email followed the request more naturally; in a separate test, its story came out well short of the length asked for.</p>
+
+      <h2><span class="section-no">8</span>Where my numbers are thin</h2>
+      <ul>
+        <li><strong>The tweet adapter saw 120 tweets.</strong> Thirty steps of four is 19% of one pass over the data. The comparison with the published model is a comparison with a much longer run, not with the same recipe done differently.</li>
+        <li><strong>The book run isn’t reproducible from the record.</strong> Its weights are verified; its step count, settings and full log weren’t saved.</li>
+        <li><strong>One judge.</strong> Every human score here comes from one detector trained on four specific writers. It is a score, not a probability that a person wrote the text, and it says nothing about whether the text is true or worth reading.</li>
+        <li><strong>Small samples.</strong> Ten arena sparks, 20 IFEval prompts and a handful of assistant tests. Rerunning the six-draft test swapped which adapter looked better.</li>
+        <li><strong>Mismatched comparisons.</strong> The Opus drafts came from the original project’s prompt setup or from a fresh call at temperature 0 with a longer limit. The Qwen adapters differ in base model as well as data.</li>
+        <li><strong>An approximate selection step.</strong> No hit predictor, and a local logic judge in place of the hosted one.</li>
+        <li><strong>One document test isn’t held out.</strong> The 158-page PDF was training data for the book adapter.</li>
+        <li><strong>Single timing runs.</strong> Speeds and costs come from one run per case, with different cache states. Billing deltas include usage I can’t separate from the tests.</li>
+        <li><strong>No people.</strong> No one read these drafts blind and said which sounded human or which they’d rather read.</li>
+      </ul>
+
+      <h2><span class="section-no">9</span>What nine minutes bought</h2>
+      <p>A free fine-tune got me a model that writes in a recognisable voice, follows simple instructions about as well as before, and answers privately for a few cents a request. It didn’t get me the published model’s score. The detector puts single drafts from both my adapters near Opus 5.5, and drafting six and keeping the best found a keeper for at most four of ten sparks.</p>
+      <p>The gap lines up with what I skipped: full passes over the data, a larger adapter, and a loop that writes thousands of drafts and trains on the few the filters keep. Those steps cost GPU hours, which is exactly what a free tier rations. The next run will be one full pass at rank 32, scored the same way, with people reading the drafts blind.</p>
+      <p>If you’ve trained an adapter on free hardware and measured it, I’d like to compare notes.</p>
+
+      <div class="end-card">
+        <p class="ec-title">Read the code.</p>
+        <p class="ec-body">The serving code, the desktop app and the training provenance are public. The data and weights stay private.</p>
+        <div class="ec-actions">
+          <a class="button" href="https://github.com/Haseeb-Arshad/human-model">The repository <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="button-quiet" href="/blog/tweet-model">The earlier post</a>
+        </div>
+      </div>
+
+      <h2 id="tables"><span class="section-no">Appendix</span>The numbers</h2>
+      <h3>Table 1. One draft per held-out spark</h3>
+    </div>
+    <div class="figure" style="margin-top:24px">
+      <div class="table-wrap"><table class="table" id="t1"></table></div>
+      <p class="caption">Detector is the published three-classifier ensemble. Key words means the draft kept the spark’s lexical anchors; number flags are drafts flagged for numbers the spark didn’t contain. From the December 4 evaluation report; published rows from the project’s own files.</p>
+    </div>
+    <div class="prose"><h3>Table 2. The 51 sparks every model answered</h3></div>
+    <div class="figure" style="margin-top:24px">
+      <div class="table-wrap"><table class="table" id="t2"></table></div>
+      <p class="caption">ROUGE-L, chrF and BERTScore compare each draft with the real tweet written from the same spark; higher means closer wording or meaning. BERTScore uses DistilBERT without rescaling. From <code>metrics.json</code> and <code>bertscore-public.json</code>.</p>
+    </div>
+    <div class="prose"><h3>Table 3. The ten arena sparks</h3></div>
+    <div class="figure" style="margin-top:24px">
+      <div class="table-wrap"><table class="table" id="t3"></table></div>
+      <p class="caption">One draft each, except the published model’s best of 6 to 10. Logic is the local base-model judge. Fresh Opus 5.5 used temperature 0 and a 512-token limit; the Qwen adapters used greedy decoding and 160 tokens.</p>
+    </div>
+    <div class="prose"><h3>Table 4. Assistant timing, one run per case</h3></div>
+    <div class="figure" style="margin-top:24px">
+      <div class="table-wrap"><table class="table" id="t4"></table></div>
+      <p class="caption">Wall seconds are measured by the client and include start-up and network. From the December 6 speed and PDF test.</p>
+    </div>
+  </article>
+
+  <footer class="footer"><span>© 2026 Haseeb Arshad</span><span><a href="/">All writing</a> · <a href="https://haseebarshad.me">haseebarshad.me</a></span></footer>
+</div>
+
+<script src="folio.js"></script>
+<script>
+(() => {
+  const F = Folio;
+  const RM = F.reducedMotion();
+
+  /* ================= data: one source of truth ================= */
+  // Tweet adapter training loss per step (saved Kaggle notebook, 30 steps, 4 examples each)
+  const LOSS = [3.441995, 3.257963, 2.674696, 3.465473, 3.289566, 2.314992, 2.475041, 2.404134, 2.013778, 2.036809,
+    2.235494, 1.707393, 2.158623, 2.121308, 1.45822, 1.338606, 1.580714, 1.833062, 2.399041, 1.507121,
+    1.934336, 2.062281, 1.785308, 1.780971, 1.760465, 1.682635, 1.714655, 2.134006, 1.593285, 1.814139];
+  const TRAIN_N = 619, PER_STEP = 4, MEAN_LOSS = 2.1325;
+
+  // One draft per held-out spark (evaluation report, Dec 4). mean = detector average, pass = share >= 0.5, voice = share clean
+  const HELD = [
+    { group: "My Inkling adapters" },
+    { id: "T", name: "Tweet adapter", sub: "69 drafts", mean: 0.2248, pass: 6 / 69, voice: 50 / 69, kind: "ours" },
+    { id: "B", name: "Book adapter", sub: "71 drafts", mean: 0.1765, pass: 0 / 71, voice: 58 / 71, kind: "ours" },
+    { group: "My smaller adapters" },
+    { name: "Qwen 2.5 3B, tweets", sub: "71 drafts", mean: 0.3848, pass: 23 / 71, voice: 53 / 71 },
+    { name: "Qwen 3 4B, one book", sub: "71 drafts", mean: 0.2232, pass: 7 / 71, voice: 52 / 71 },
+    { group: "For reference" },
+    { name: "Published model, one draft", sub: "71 drafts, project’s figures", mean: 0.405, pass: 28 / 71, voice: 64 / 71, kind: "ref" },
+    { name: "Published model, first stage", sub: "619 tweets × 3, project’s figure", mean: 0.360, pass: null, voice: null, kind: "ref" },
+    { name: "Opus 5.5", sub: "52 saved drafts", mean: 0.1226, pass: 1 / 52, voice: 39 / 52, kind: "ref" },
+    { name: "Opus 5.5, told to be casual", sub: "62 saved drafts", mean: 0.1062, pass: 1 / 62, voice: 59 / 62, kind: "ref" },
+  ];
+  const REAL = { mean: 0.595, pass: 46 / 71, voice: 68 / 71 };
+
+  // Six-draft rerun (six_draft_logic_rerun/inkling-rerun-scored.jsonl)
+  const SIX = {
+    tweet: { steps: [60, 50, 49, 8, 4], picked: 0.6702 },
+    book:  { steps: [60, 58, 56, 2, 2], picked: 0.5804 },
+  };
+  const SIX_STEPS = [
+    { name: "Drafts written", sub: "10 sparks × 6, temperature 0.76" },
+    { name: "Pass the voice gate", sub: "no banned phrasing or invented facts" },
+    { name: "Keep the spark’s key words", sub: "lexical anchor check" },
+    { name: "Detector says human", sub: "score of at least 0.55" },
+    { name: "Sparks with a pick", sub: "logic check, best per spark", sparks: true },
+  ];
+
+  // IFEval sample (inkling-public-ifeval-scored.json): 1 pass, 0 fail, 2 unfinished
+  const IFE = [
+    { cat: "No commas", book: [1, 1, 1, 1, 1], tweet: [1, 1, 1, 1, 1] },
+    { cat: "Avoid listed words", book: [0, 0, 0, 1, 0], tweet: [0, 0, 0, 1, 1] },
+    { cat: "All lowercase", book: [1, 1, 1, 1, 1], tweet: [1, 1, 2, 1, 1] },
+    { cat: "Answer in JSON", book: [1, 1, 1, 1, 2], tweet: [1, 1, 1, 1, 2] },
+  ];
+
+  // v4 speed test (SPEED-PDF-TEST-RESULTS-20261206.md): [wall s, generation s, output tokens]
+  const CASES = ["Short recall", "Story", "Unseen 12-page PDF", "Three-paragraph article", "Long-history recall", "Page question, 158-page PDF"];
+  const SPEED = {
+    book:  [[73.7, 20.2, 29], [206.9, 206.3, 566], [16.1, 14.2, 37], [72.9, 71.7, 199], [12.2, 9.5, 23], [18.6, 16.4, 45]],
+    tweet: [[15.9, 10.9, 29], [78.2, 77.7, 214], [13.5, 13.3, 36], [60.7, 60.2, 164], [7.2, 6.9, 17], [13.8, 13.3, 37]],
+  };
+
+  /* ================= helpers ================= */
+  function liveSvg(container, maxW, heightFor, draw, label) {
+    container.classList.add("chart");
+    const svg = F.svgEl("svg", { role: "img", "aria-label": label }, container);
+    const st = { W: 0, first: true };
+    const render = () => {
+      const H = heightFor(st.W);
+      svg.setAttribute("viewBox", `0 0 ${st.W} ${H}`); svg.setAttribute("width", st.W); svg.setAttribute("height", H);
+      svg.textContent = ""; draw(svg, st.W, H, st.first); st.first = false;
+    };
+    const measure = () => {
+      const w = Math.max(300, Math.min(maxW, Math.round(container.clientWidth || maxW)));
+      if (w !== st.W) { st.W = w; render(); }
+    };
+    measure();
+    if ("ResizeObserver" in window) new ResizeObserver(measure).observe(container);
+    return { render, svg, st };
+  }
+  const T = (parent, x, y, text, cls, extra) => F.svgEl("text", Object.assign({ x, y, class: cls, text }, extra || {}), parent);
+  const pct0 = (v) => `${Math.round(v * 100)}%`;
+
+  /* ================= hero: the sieve over both adapters' 120 drafts ================= */
+  const H6 = SIX_STEPS.map((_, i) => SIX.tweet.steps[i] + SIX.book.steps[i]);
+  const sieve = F.sieve(document.getElementById("hero"), {
+    unit: 1,
+    input: { label: "Drafts written", sub: `${H6[0]} · 10 sparks × 6 × 2 adapters`, n: H6[0] },
+    gates: [
+      { label: "Voice gate", sub: `${H6[1]} pass`, n: H6[1] },
+      { label: "Keeps the spark’s key words", sub: `${H6[2]} pass`, n: H6[2] },
+      { label: "Detector ≥ 0.55", sub: `${H6[3]} pass`, n: H6[3] },
+    ],
+    kept: { label: "One pick per spark", sub: `${H6[4]} picks` },
+    ariaLabel: "120 drafts fall through three gates; 10 pass all of them and 6 become picks.",
+  });
+  document.getElementById("hero-replay").addEventListener("click", () => sieve.replay());
+
+  /* ================= Figure 1: the project ================= */
+  F.flow(document.getElementById("fig1"), {
+    width: 760, height: 336,
+    ariaLabel: "Tweets and books go into a free Kaggle notebook, which produces two adapters; the adapters are scored and also served by a private Modal worker to a desktop app.",
+    nodes: [
+      { id: "tw", x: 6, y: 20, w: 190, title: "619 tweet pairs", sub: "published data" },
+      { id: "bk", x: 6, y: 146, w: 190, title: "8 books", sub: "1,788 training pages" },
+      { id: "kg", x: 280, y: 83, w: 190, title: "Kaggle notebook", sub: "2 × T4, 4-bit, free" },
+      { id: "ad", x: 560, y: 20, w: 194, title: "Two adapters", sub: "LoRA rank 8, 810 MB each" },
+      { id: "ev", x: 560, y: 146, w: 194, title: "Scoring", sub: "detector, gates, IFEval", kind: "muted" },
+      { id: "md", x: 280, y: 270, w: 190, title: "Private Modal worker", sub: "L40S, scales to zero", kind: "ours" },
+      { id: "app", x: 6, y: 270, w: 190, title: "Desktop app", sub: "history, PDF passages", kind: "ours" },
+    ],
+    edges: [
+      { from: "tw", to: "kg", label: "30 steps" },
+      { from: "bk", to: "kg", label: "sampled chunks" },
+      { from: "kg", to: "ad" },
+      { from: "ad", to: "ev", dashed: true },
+      { from: "ad", to: "md", ours: true, label: "258 pieces" },
+      { from: "md", to: "app", ours: true, label: "on request" },
+    ],
+  });
+
+  /* ================= Figure 2: loss curve ================= */
+  const fig2 = liveSvg(document.getElementById("fig2"), 1040, (W) => (W < 560 ? 260 : 320), (svg, W, H, first) => {
+    const small = W < 560, L = 44, R = W - (small ? 14 : 60), Tt = 22, B = H - 40;
+    const x = F.linear([1, LOSS.length], [L, R]), y = F.linear([1, 3.6], [B, Tt]);
+    // seen-data band (secondary scale: share of 619 tweets seen)
+    const seen = F.linear([0, 1], [B, Tt]);
+    let band = `M ${x(1)} ${B}`;
+    LOSS.forEach((_, i) => { band += ` L ${x(i + 1)} ${seen(((i + 1) * PER_STEP) / TRAIN_N)}`; });
+    band += ` L ${x(LOSS.length)} ${B} Z`;
+    F.svgEl("path", { d: band, fill: "var(--ink)", "fill-opacity": 0.05, class: first && !RM ? "gain-in" : "" }, svg);
+    for (const v of [1.0, 1.5, 2.0, 2.5, 3.0, 3.5]) {
+      F.svgEl("line", { x1: L, x2: R, y1: y(v), y2: y(v), stroke: "var(--grid)" }, svg);
+      T(svg, L - 8, y(v) + 3.5, v.toFixed(1), "tick", { "text-anchor": "end" });
+    }
+    const xt = small ? [1, 10, 20, 30] : [1, 5, 10, 15, 20, 25, 30];
+    for (const s of xt) T(svg, x(s), B + 17, `${s}`, "tick", { "text-anchor": "middle" });
+    F.svgEl("line", { x1: L, x2: R, y1: B, y2: B, stroke: "var(--axis)" }, svg);
+    F.svgEl("line", { x1: L, x2: L, y1: Tt, y2: B, stroke: "var(--axis)" }, svg);
+    T(svg, R, H - 6, "training step →", "axis-title", { "text-anchor": "end" });
+    T(svg, L + 8, Tt - 6, "↑ training loss", "axis-title");
+    // band label at the end
+    const endSeen = (LOSS.length * PER_STEP) / TRAIN_N;
+    T(svg, x(LOSS.length) - 6, B - 8, `${pct0(endSeen)} of the tweets seen`, "annot", { "text-anchor": "end", style: "fill:var(--ink-3)" });
+    // mean line
+    F.svgEl("line", { x1: L, x2: R, y1: y(MEAN_LOSS), y2: y(MEAN_LOSS), stroke: "var(--ink-3)", "stroke-dasharray": "4 4" }, svg);
+    if (!small) T(svg, R + 6, y(MEAN_LOSS) + 4, `mean ${MEAN_LOSS.toFixed(2)}`, "annot", { style: "fill:var(--ink-3)" });
+    // curve
+    const d = LOSS.map((v, i) => `${i ? "L" : "M"} ${x(i + 1).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
+    F.svgEl("path", { d, fill: "none", stroke: "var(--accent)", "stroke-width": 2, "stroke-linejoin": "round", pathLength: 1, class: first && !RM ? "draw-on" : "" }, svg);
+    LOSS.forEach((v, i) => {
+      const g = F.svgEl("g", { class: first && !RM ? "pop-in" : "", style: first ? `animation-delay:${300 + i * 25}ms` : "" }, svg);
+      F.svgEl("circle", { cx: x(i + 1), cy: y(v), r: small ? 2.6 : 3.4, fill: "var(--accent)", stroke: "var(--panel)", "stroke-width": 1.2 }, g);
+    });
+    const last = LOSS[LOSS.length - 1];
+    T(svg, x(1) + 9, y(LOSS[0]) + 4, LOSS[0].toFixed(2), "value-label");
+    if (!small) T(svg, x(LOSS.length) + 8, y(last) + 4, last.toFixed(2), "value-label", { style: "fill:var(--accent-ink);font-weight:600" });
+  }, "Training loss for 30 steps falls from 3.44 to about 1.8, while the share of tweets seen grows to 19%.");
+  document.getElementById("f2-note").innerHTML =
+    `Loss went from <strong>${LOSS[0].toFixed(2)}</strong> to <strong>${LOSS[LOSS.length - 1].toFixed(2)}</strong> over ${LOSS.length} steps, averaging ${MEAN_LOSS.toFixed(2)}. ` +
+    `<span class="accent">The run saw ${LOSS.length * PER_STEP} of ${TRAIN_N} tweets, ${pct0((LOSS.length * PER_STEP) / TRAIN_N)} of one pass.</span>`;
+
+  /* ================= Figure 3: one draft, the same judge ================= */
+  let f3m = "mean";
+  const f3val = (r) => r[f3m];
+  let f3vals = HELD.map((r) => (r.group ? 0 : f3val(r) == null ? 0 : f3val(r)));
+  const fmt3 = (v) => (f3m === "mean" ? v.toFixed(3) : pct0(v));
+  const fig3 = liveSvg(document.getElementById("fig3"), 1040, (W) => HELD.length * (W < 560 ? 44 : 34) + 44, (svg, W, H, first) => {
+    const small = W < 560, L = small ? 4 : 300, R = W - 54, x = F.linear([0, 1], [L, R]);
+    const top = 6, rh = small ? 44 : 34, B = top + HELD.length * rh, off = small ? 9 : 0;
+    for (const v of [0, 0.25, 0.5, 0.75, 1]) {
+      F.svgEl("line", { x1: x(v), x2: x(v), y1: top, y2: B, stroke: "var(--grid)" }, svg);
+      T(svg, x(v), B + 18, f3m === "mean" ? v.toFixed(2) : pct0(v), "tick", { "text-anchor": "middle" });
+    }
+    const rv = REAL[f3m];
+    F.svgEl("line", { x1: x(rv), x2: x(rv), y1: top, y2: B, stroke: "var(--ink)", "stroke-width": 1.3, "stroke-dasharray": "5 4" }, svg);
+    T(svg, Math.min(x(rv) + 6, R - 150), B - 6, `real tweets ${fmt3(rv)}`, "annot", { style: "fill:var(--ink)" });
+    T(svg, R, H - 4, (f3m === "mean" ? "detector score" : "share of drafts") + " →", "axis-title", { "text-anchor": "end" });
+    HELD.forEach((r, i) => {
+      const cy0 = top + i * rh + rh / 2;
+      if (r.group) { T(svg, 0, cy0 + 8, r.group, "group-label"); return; }
+      T(svg, 0, small ? cy0 - 8 : cy0 - 1, r.name, "row-name"); if (!small) T(svg, 0, cy0 + 14, r.sub, "row-sub");
+      const cy = cy0 + off, raw = f3val(r);
+      if (raw == null) { T(svg, L, cy + 4, "not reported", "row-sub"); return; }
+      const v = f3vals[i], cx = x(v), ours = r.kind === "ours";
+      F.svgEl("line", { x1: L, x2: cx, y1: cy, y2: cy, stroke: ours ? "var(--accent)" : "var(--axis)", "stroke-width": ours ? 2 : 1.2 }, svg);
+      const g = F.svgEl("g", { class: first && !RM ? "pop-in" : "", style: first ? `animation-delay:${150 + i * 60}ms` : "" }, svg);
+      if (r.kind === "ref") F.svgEl("rect", { x: cx - 4.5, y: cy - 4.5, width: 9, height: 9, rx: 1, fill: "var(--dot)", stroke: "var(--panel)", "stroke-width": 1.5 }, g);
+      else F.svgEl("circle", { cx, cy, r: ours ? 6 : 4.8, fill: ours ? "var(--accent)" : "var(--dot)", stroke: "var(--panel)", "stroke-width": 1.6 }, g);
+      T(g, cx + 11, cy + 4, fmt3(raw), "value-label", ours ? { style: "fill:var(--accent-ink);font-weight:600" } : {});
+    });
+  }, "One-draft detector results for my adapters, smaller adapters, Opus 5.5 and the published model, against real tweets.");
+  const f3note = document.getElementById("f3-note");
+  const by = (name) => HELD.find((r) => r.name === name);
+  const note3 = () => {
+    const t = by("Tweet adapter"), b = by("Book adapter"), p = by("Published model, one draft"), o = by("Opus 5.5");
+    if (f3m === "mean") f3note.innerHTML = `Real tweets average <strong>${REAL.mean.toFixed(3)}</strong>, the published model ${p.mean.toFixed(3)} and Opus 5.5 ${o.mean.toFixed(3)}. <span class="accent">My tweet adapter averages ${t.mean.toFixed(3)} and the book adapter ${b.mean.toFixed(3)}.</span>`;
+    else if (f3m === "pass") f3note.innerHTML = `The detector counts <strong>${pct0(REAL.pass)}</strong> of real tweets as human at 0.5, and ${pct0(p.pass)} of the published model’s single drafts. <span class="accent">My tweet adapter: 6 of 69 drafts (${pct0(t.pass)}); the book adapter: none of 71.</span>`;
+    else f3note.innerHTML = `The voice gate passes <strong>${pct0(REAL.voice)}</strong> of real tweets and ${pct0(o.voice)} of Opus 5.5’s drafts. <span class="accent">My adapters: ${pct0(t.voice)} (tweet) and ${pct0(b.voice)} (book), about where Opus 5.5 lands.</span>`;
+  };
+  F.seg(document.getElementById("f3-m"), (v) => {
+    const from = f3vals.slice(); f3m = v;
+    const to = HELD.map((r) => (r.group ? 0 : f3val(r) == null ? 0 : f3val(r)));
+    F.tween(from, to, 420, (vals) => { f3vals = vals; fig3.render(); });
+    note3();
+  });
+  note3();
+
+  /* ================= Figure 4: six drafts, funnel ================= */
+  let f4m = "tweet", f4shown = RM;
+  const f4el = document.getElementById("fig4");
+  const fig4 = liveSvg(f4el, 1040, () => SIX_STEPS.length * 58 + 16, (svg, W) => {
+    const steps = SIX[f4m].steps, small = W < 560, L = small ? 0 : 290, R = W - (small ? 150 : 220), bw = (n) => ((R - L) * n) / steps[0];
+    SIX_STEPS.forEach((s, i) => {
+      const y = 8 + i * 58, last = i === SIX_STEPS.length - 1, byy = small ? y + 22 : y + 6;
+      if (small) T(svg, 0, y + 12, s.name, "row-name");
+      else { T(svg, 0, y + 18, s.name, "row-name"); T(svg, 0, y + 34, s.sub, "row-sub"); }
+      if (!f4shown) return;
+      const n = steps[i], hgt = small ? 20 : 30;
+      let w;
+      if (last) { // sparks, not drafts: ten squares, the ones with a pick in accent
+        const sz = hgt - 8, gp = 5;
+        for (let k = 0; k < 10; k++) {
+          const g = F.svgEl("g", { class: RM ? "" : "pop-in", style: `animation-delay:${600 + k * 60}ms` }, svg);
+          F.svgEl("rect", { x: L + k * (sz + gp), y: byy + 4, width: sz, height: sz, rx: 3, fill: k < n ? "var(--accent)" : "var(--panel)", stroke: k < n ? "var(--accent)" : "var(--dim)", "stroke-width": 1.3 }, g);
+        }
+        w = 10 * (sz + gp) - gp;
+      } else {
+        w = Math.max(3, bw(n));
+        F.svgEl("rect", { x: L, y: byy, width: w, height: hgt, rx: 4, fill: i === 0 ? "var(--axis)" : "#b9b6ae", class: RM ? "" : "bar-grow", style: `animation-delay:${i * 150}ms` }, svg);
+      }
+      const lx = L + w + 10, lab = last ? `${n} of 10 sparks` : `${n}`;
+      T(svg, lx, byy + (small ? 15 : 20), lab, "value-label", last ? { style: "fill:var(--accent-ink);font-weight:600" } : {});
+      if (i > 0 && !last) T(svg, lx + (small ? 30 : 38), byy + (small ? 15 : 20), `${Math.round((n / steps[i - 1]) * 100)}% of the step above`, "row-sub");
+    });
+  }, "Funnel of six drafts per arena spark through voice gate, key words, detector and logic check.");
+  const f4note = document.getElementById("f4-note");
+  const note4 = () => {
+    const s = SIX[f4m], name = f4m === "tweet" ? "tweet" : "book";
+    f4note.innerHTML = `<strong>${s.steps[3]} of ${s.steps[0]}</strong> of the ${name} adapter’s drafts passed every rule and the detector. <span class="accent">${s.steps[4]} of 10 sparks got a pick, averaging ${s.picked.toFixed(3)}.</span>`;
+  };
+  F.seg(document.getElementById("f4-m"), (v) => { f4m = v; fig4.render(); note4(); });
+  F.onVisible(f4el, () => { if (!f4shown) { f4shown = true; fig4.render(); } });
+  note4();
+
+  /* ================= Figure 5: IFEval grid ================= */
+  liveSvg(document.getElementById("fig5"), 1040, (W) => (W < 560 ? IFE.length * 58 + 40 : IFE.length * 44 + 40), (svg, W, H, first) => {
+    const small = W < 560, L = small ? 0 : 220, gap = small ? 22 : 26, colW = small ? (W - 20) / 2 : (W - L - 40) / 2;
+    const top = 30, rh = small ? 58 : 44;
+    ["Book adapter", "Tweet adapter"].forEach((t, c) => T(svg, L + c * (colW + 20), top - 12, t, "row-name", { style: "font-weight:600" }));
+    let k = 0;
+    IFE.forEach((r, i) => {
+      const cy0 = top + i * rh + (small ? 30 : rh / 2);
+      T(svg, 0, small ? cy0 - 16 : cy0 + 4, r.cat, small ? "row-sub" : "row-name");
+      ["book", "tweet"].forEach((m, c) => {
+        const x0 = L + c * (colW + 20) + 8;
+        let passN = 0;
+        r[m].forEach((v, j) => {
+          const cx = x0 + j * gap, cy = cy0;
+          const g = F.svgEl("g", { class: first && !RM ? "pop-in" : "", style: first ? `animation-delay:${100 + (k++) * 25}ms` : "" }, svg);
+          if (v === 1) { passN++; F.svgEl("circle", { cx, cy, r: 7, fill: "var(--accent)", stroke: "var(--panel)", "stroke-width": 1.5 }, g); }
+          else if (v === 0) F.svgEl("circle", { cx, cy, r: 6.5, fill: "var(--panel)", stroke: "var(--ink)", "stroke-width": 1.5 }, g);
+          else F.svgEl("rect", { x: cx - 6, y: cy - 6, width: 12, height: 12, rx: 1.5, fill: "var(--dot)", stroke: "var(--panel)", "stroke-width": 1.5 }, g);
+        });
+        T(svg, x0 + 5 * gap, cy0 + 4, `${passN}/5`, "value-label");
+      });
+    });
+  }, "IFEval sample: book adapter and tweet adapter each pass 15 of 20 prompts.");
+  const total = (m) => IFE.reduce((a, r) => a + r[m].filter((v) => v === 1).length, 0);
+  const unfinished = (m) => IFE.reduce((a, r) => a + r[m].filter((v) => v === 2).length, 0);
+  document.getElementById("f5-note").innerHTML =
+    `Book adapter <strong>${total("book")} of 20</strong>, tweet adapter <strong>${total("tweet")} of 20</strong>. ` +
+    `<span class="accent">${unfinished("book") + unfinished("tweet")} of the ${40 - total("book") - total("tweet")} misses are answers that ran past 384 tokens.</span>`;
+
+  /* ================= Figure 6: where the seconds go ================= */
+  let f6m = "book";
+  const fig6 = liveSvg(document.getElementById("fig6"), 1040, (W) => CASES.length * (W < 560 ? 52 : 40) + (W < 560 ? 56 : 40), (svg, W, H, first) => {
+    const small = W < 560, L = small ? 0 : 230, R = W - (small ? 64 : 150), x = F.linear([0, 210], [L, R]);
+    const top = 6, rh = small ? 52 : 40, B = top + CASES.length * rh;
+    for (const v of [0, 50, 100, 150, 200]) {
+      F.svgEl("line", { x1: x(v), x2: x(v), y1: top, y2: B, stroke: "var(--grid)" }, svg);
+      T(svg, x(v), B + 18, `${v} s`, "tick", { "text-anchor": "middle" });
+    }
+    T(svg, R, H - 4, "seconds →", "axis-title", { "text-anchor": "end" });
+    SPEED[f6m].forEach(([wall, gen, tok], i) => {
+      const cy = top + i * rh + rh / 2, by0 = small ? cy + 2 : cy - 9, bh = small ? 14 : 18;
+      T(svg, 0, small ? cy - 10 : cy + 4, CASES[i], "row-name");
+      F.svgEl("rect", { x: x(0), y: by0, width: x(gen) - x(0), height: bh, rx: 3, fill: "var(--accent)", class: first && !RM ? "bar-grow" : "", style: `animation-delay:${i * 90}ms` }, svg);
+      F.svgEl("rect", { x: x(gen), y: by0, width: Math.max(0, x(wall) - x(gen)), height: bh, rx: 3, fill: "var(--dot)", class: first && !RM ? "bar-grow" : "", style: `animation-delay:${i * 90 + 300}ms` }, svg);
+      T(svg, x(wall) + 8, by0 + bh - 4, `${wall.toFixed(1)} s`, "value-label");
+      if (!small) T(svg, x(wall) + 8 + 52, by0 + bh - 4, `${tok} tokens`, "row-sub");
+    });
+  }, "Wall-clock seconds for six assistant requests, split into generation and other time.");
+  const f6note = document.getElementById("f6-note");
+  const note6 = () => {
+    const rows = SPEED[f6m], wall = rows.reduce((a, r) => a + r[0], 0), gen = rows.reduce((a, r) => a + r[1], 0), tok = rows.reduce((a, r) => a + r[2], 0);
+    f6note.innerHTML = `Six requests took <strong>${wall.toFixed(0)} s</strong> in all, ${Math.round((gen / wall) * 100)}% of it spent writing ${tok} tokens. ` +
+      `<span class="accent">${(tok / gen).toFixed(2)} tokens a second while generating.</span>`;
+  };
+  F.seg(document.getElementById("f6-m"), (v) => { f6m = v; fig6.render(); note6(); });
+  note6();
+
+  /* ================= Tables ================= */
+  const T1 = [ // name, n, detector, >=0.5, voice, key words, number flags, ours
+    ["Book adapter (Inkling)", "71", "0.177", "0", "58", "66", "1", true],
+    ["Tweet adapter (Inkling)", "69", "0.225", "6", "50", "61", "7", true],
+    ["Qwen 3 4B, one book", "71", "0.223", "7", "52", "69", "2"],
+    ["Qwen 2.5 3B, tweets", "71", "0.385", "23", "53", "56", "14"],
+    ["Opus 5.5, saved drafts", "52", "0.123", "1", "39", "43", "4"],
+    ["Opus 5.5 casual, saved drafts", "62", "0.106", "1", "59", "55", "—"],
+    ["Real held-out tweets", "71", "0.595", "46", "68", "62", "—"],
+    ["Published model, one draft", "71", "0.405", "28", "64", "—", "3"],
+  ];
+  document.getElementById("t1").innerHTML = `<thead><tr><th scope="col">Writer</th><th scope="col">Drafts</th><th scope="col">Detector mean</th><th scope="col">≥ 0.5</th><th scope="col">Voice gate</th><th scope="col">Key words</th><th scope="col">Number flags</th></tr></thead><tbody>` +
+    T1.map((r) => `<tr class="${r[7] ? "ours" : ""}"><td class="name">${r[0]}</td>${r.slice(1, 7).map((v) => `<td class="num">${v}</td>`).join("")}</tr>`).join("") + `</tbody>`;
+
+  const T2 = [ // name, ROUGE-L, chrF, BERTScore, detector, voice, chars
+    ["Book adapter (Inkling)", 0.288, 33.7, 0.751, 0.163, "43/51", 134.1, true],
+    ["Tweet adapter (Inkling)", 0.263, 31.5, 0.737, 0.223, "39/51", 184.3, true],
+    ["Qwen 3 4B, one book", 0.278, 32.1, 0.744, 0.222, "37/51", 139.0],
+    ["Qwen 2.5 3B, tweets", 0.188, 28.2, 0.704, 0.362, "39/51", 224.9],
+    ["Opus 5.5, saved drafts", 0.252, 33.9, 0.736, 0.122, "38/51", 216.6],
+  ];
+  document.getElementById("t2").innerHTML = `<thead><tr><th scope="col">Writer</th><th scope="col">ROUGE-L</th><th scope="col">chrF</th><th scope="col">BERTScore</th><th scope="col">Detector mean</th><th scope="col">Voice gate</th><th scope="col">Characters</th></tr></thead><tbody>` +
+    T2.map((r) => `<tr class="${r[7] ? "ours" : ""}"><td class="name">${r[0]}</td><td class="num">${r[1].toFixed(3)}</td><td class="num">${r[2].toFixed(1)}</td><td class="num">${r[3].toFixed(3)}</td><td class="num">${r[4].toFixed(3)}</td><td class="num">${r[5]}</td><td class="num">${r[6].toFixed(1)}</td></tr>`).join("") + `</tbody>`;
+
+  const T3 = [ // name, detector mean, >=0.5, voice clean, logic
+    ["Book adapter (Inkling)", "0.370", "3/10", "4/10", "10/10", true],
+    ["Tweet adapter (Inkling)", "0.158", "1/10", "9/10", "10/10", true],
+    ["Qwen 3 4B, one book", "0.360", "2/10", "8/10", "10/10"],
+    ["Qwen 2.5 3B, tweets", "0.268", "2/10", "10/10", "8/10"],
+    ["Opus 5.5, fresh draft", "0.190", "1/10", "7/10", "10/10"],
+    ["Opus 5.5, published draft", "0.139", "1/10", "9/10", "—"],
+    ["Published model, best of 6 to 10", "0.680", "8/10", "10/10", "—"],
+  ];
+  document.getElementById("t3").innerHTML = `<thead><tr><th scope="col">Writer</th><th scope="col">Detector mean</th><th scope="col">≥ 0.5</th><th scope="col">Voice gate</th><th scope="col">Logic check</th></tr></thead><tbody>` +
+    T3.map((r) => `<tr class="${r[5] ? "ours" : ""}"><td class="name">${r[0]}</td>${r.slice(1, 5).map((v) => `<td class="num">${v}</td>`).join("")}</tr>`).join("") + `</tbody>`;
+
+  document.getElementById("t4").innerHTML = `<thead><tr><th scope="col">Request</th><th scope="col">Adapter</th><th scope="col">Wall</th><th scope="col">Generating</th><th scope="col">Tokens</th><th scope="col">Tokens a second</th></tr></thead><tbody>` +
+    ["book", "tweet"].map((m) => SPEED[m].map(([w, g, t], i) => `<tr><td class="name">${CASES[i]}</td><td class="note">${m}</td><td class="num">${w.toFixed(1)} s</td><td class="num">${g.toFixed(1)} s</td><td class="num">${t}</td><td class="num">${(t / g).toFixed(2)}</td></tr>`).join("")).join("") + `</tbody>`;
+})();
+</script>
+</body>
+</html>

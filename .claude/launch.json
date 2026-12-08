@@ -45,6 +45,18 @@
         ".claude/skills/dossier/assets"
       ],
       "port": 8767
+    },
+    {
+      "name": "free-fine-tune",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8768",
+        "--directory",
+        "posts/free-fine-tune"
+      ],
+      "port": 8768
     }
   ]
 }
