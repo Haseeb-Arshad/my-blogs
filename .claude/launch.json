@@ -47,14 +47,14 @@
       "port": 8767
     },
     {
-      "name": "free-fine-tune",
+      "name": "how-i-trained-two-small-models-to-sound-human",
       "runtimeExecutable": "python",
       "runtimeArgs": [
         "-m",
         "http.server",
         "8768",
         "--directory",
-        "posts/free-fine-tune"
+        "posts/how-i-trained-two-small-models-to-sound-human"
       ],
       "port": 8768
     }
