@@ -1,7 +1,7 @@
 # Post outline: free fine-tunes of Inkling 2 Mini (resume here)
 
-Folder: `posts/free-fine-tune/`. Source project: `E:\human-model` (public repo github.com/Haseeb-Arshad/human-model; private files beside it).
-Build: `python .claude/skills/folio/scripts/build.py posts/free-fine-tune/index.html`
+Folder: `posts/how-i-trained-two-small-models-to-sound-human/`. Source project: `E:\human-model` (public repo github.com/Haseeb-Arshad/human-model; private files beside it).
+Build: `python .claude/skills/folio/scripts/build.py posts/how-i-trained-two-small-models-to-sound-human/index.html`
 Status: `<meta name="draft" content="true">` until the author picks a title and decides whether to name the books.
 
 ## Title variants (author to pick)
