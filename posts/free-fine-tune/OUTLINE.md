@@ -5,10 +5,12 @@ Build: `python .claude/skills/folio/scripts/build.py posts/free-fine-tune/index.
 Status: `<meta name="draft" content="true">` until the author picks a title and decides whether to name the books.
 
 ## Title variants (author to pick)
-1. How far a free fine-tune gets you  (current)
+1. How far a free fine-tune gets you
 2. How I trained two writing models on free GPUs
 3. How my copy of the human-sounding tweet model scored
 4. How I turned two free fine-tunes into a private assistant
+
+Chosen by the author (Dec 8): "How I trained two small models to sound human, and how well it worked".
 
 ## Claim
 Nine minutes of free training on 619 tweets gives Inkling 2 Mini a voice, not the published detector score. The published model's score came from the parts a free run skips (more passes, many drafts, filters, training on survivors). The adapters still make a usable private assistant for cents per answer.
