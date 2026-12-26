@@ -23,11 +23,17 @@ const isoDate = (d) => {
 }
 
 const posts = []
+const unlisted = [] // served and prerendered, but not on the front page
 for (const slug of readdirSync(src, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)) {
   const file = join(src, slug, 'index.dist.html')
   if (!existsSync(file)) continue
   const html = readFileSync(file, 'utf8')
   if (/<meta name="draft" content="true"/.test(html)) continue // opt out of publishing
+  if (/<meta name="unlisted" content="true"/.test(html)) {
+    unlisted.push(slug)
+    writeFileSync(join(out, `${slug}.html`), html)
+    continue
+  }
   const spans = [...(html.match(/<div class="byline">([\s\S]*?)<\/div>/)?.[1] ?? '').matchAll(/<span>([\s\S]*?)<\/span>/g)].map((m) => m[1].trim())
   const date = spans[1] ?? ''
   posts.push({
@@ -43,4 +49,5 @@ for (const slug of readdirSync(src, { withFileTypes: true }).filter((d) => d.isD
 }
 posts.sort((a, b) => b.iso.localeCompare(a.iso))
 writeFileSync(join(out, 'index.json'), JSON.stringify(posts, null, 2) + '\n')
+writeFileSync(join(out, 'unlisted.json'), JSON.stringify(unlisted) + '\n')
 console.log(`synced ${posts.length} post${posts.length === 1 ? '' : 's'}: ${posts.map((p) => p.slug).join(', ')}`)
